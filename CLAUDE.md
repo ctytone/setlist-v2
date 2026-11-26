@@ -1,0 +1,71 @@
+# Setlist v2
+
+A social music diary, like Letterboxd for albums. Users rate albums and songs, track listening progress, see their stats, and follow friends.
+This is a fresh remake. The old app is in `../setlist`: use it **only** as a reference and as the source for importing Chris's old ratings. Don't copy its architecture.
+
+## Goals
+- **$0 to run.** Every service must stay on a free tier. No paid plans and no custom domain for now.
+- **No babysitting.** Nothing should pause, expire, or need manual restarts (that was the main problem with Supabase's free tier).
+- **Friends first, public later.** Launch to roughly 10–50 friends, then open signups once it's stable.
+- **No rush.** Build one phase at a time and finish each phase before starting the next.
+
+## Stack
+| Piece | Choice | Notes |
+|---|---|---|
+| App | Next.js (App Router) + TypeScript + Tailwind | Mobile-friendly web app / PWA, no native app |
+| Hosting | Vercel Hobby (free) | `*.vercel.app` URL |
+| Database | Neon Postgres (free) | Sleeps when idle and wakes on the next request, so no manual unpausing |
+| ORM | Drizzle | Schema and migrations live in the repo |
+| Auth | Better Auth | Google sign-in + email/password. Users are stored in our own DB |
+| Email | Gmail SMTP with an app password (nodemailer) | Only for password resets and verification. Free at friend scale. Revisit if signups go public |
+| Music data | Deezer API (free, no key) | Search, album and track data, cover URLs |
+
+### Decided against
+- **Spotify API.** Since Feb 2026, dev-mode apps need the owner to have Premium, are capped at 5 users, and are losing no-login metadata access. Extended Quota requires ~250k monthly users. No Spotify login, sync, or search.
+- **Supabase free tier.** Projects pause after 7 days of low activity.
+
+## Music data rules
+- Deezer is only the lookup source. **Our database is the catalog.** The first time any user opens an album, save the album, artist and tracks with `deezer_id`.
+- After an album is saved, always read it from our DB, never from Deezer again.
+- Link to cover images by their Deezer URL. Don't store image files.
+- Every Deezer call goes through one server-side module (rate limits, error handling, easy to swap providers later).
+
+## v1 features
+1. Sign-in and profiles (Google + email/password)
+2. Search albums, view an album page with its tracks
+3. Rate albums **and** individual songs
+4. Listening progress: mark which tracks of an album you've heard
+5. Follow other users (one-way, like Letterboxd)
+6. Activity feed: recent ratings and listens from people you follow
+7. Stats page: computed from ratings and listens (top artists, ratings over time, etc.)
+
+**Not in v1:** written reviews, lists, Spotify anything, native app, comments and likes.
+
+## Data model (draft)
+- `users`, `follows` (follower_id → followed_id)
+- `artists`, `albums`, `tracks` (our saved copy of Deezer data, each with a unique `deezer_id`)
+- `album_ratings` (user, album, rating), `track_ratings` (user, track, rating)
+- `listens` (user, track, heard_at). Listening progress = heard tracks ÷ album tracks
+- `activity` (user, type, target, created_at). Feed = rows from followed users, newest first
+
+Stats need no tables; they're queries over ratings and listens.
+Not decided yet: rating scale (e.g. 0.5–5 stars vs 1–10).
+
+## Importing old data
+- Source: the old Supabase project (restorable for up to a year after pausing; it was archived Oct 2026). Export with CSV or `pg_dump`.
+- Old schema (`../setlist/supabase/migrations/0001_init.sql`) has `albums`, `tracks`, `album_tracks`, `user_albums`, `song_ratings`, `tags`, and `item_statuses`, keyed by `spotify_id`. **There are no ISRC/UPC columns.**
+- So matching goes by **artist + album title** search on Deezer. The script writes a report of uncertain or missing matches for manual review. Never guess silently.
+- This is a one-time script in `scripts/import-old/`, run against Chris's account only.
+
+## Build order
+1. Project setup: Next.js, Drizzle + Neon, Better Auth, deploy an empty app to Vercel
+2. Search, album page, saving albums to the DB
+3. Ratings and listening progress, then import old data
+4. Follows and the activity feed
+5. Stats page
+6. Give it to friends, fix what breaks, then open public signups
+
+## Conventions
+- Secrets only in `.env.local` (never committed). Keep `.env.example` up to date.
+- Keep server-only code (DB, Deezer, auth) out of client components.
+- Explain changes in plain English. Chris is a beginner-to-intermediate coder and wants to understand why, not just what.
