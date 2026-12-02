@@ -23,6 +23,16 @@ export const auth = betterAuth({
     // which we add in a later step.
   },
 
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      // Always show Google's account picker, so people with several
+      // Google accounts can choose which one to use.
+      prompt: "select_account",
+    },
+  },
+
   // Lets sign-in/sign-up set cookies when called from Next.js server actions.
   // Must stay the last plugin in the list.
   plugins: [nextCookies()],
