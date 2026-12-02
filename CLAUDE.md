@@ -4,7 +4,7 @@ A social music diary, like Letterboxd for albums. Users rate albums and songs, t
 This is a fresh remake. The old app is in `../setlist`: use it **only** as a reference and as the source for importing Chris's old ratings. Don't copy its architecture.
 
 ## Goals
-- **$0 to run.** Every service must stay on a free tier. No paid plans and no custom domain for now.
+- **$0 to run.** Every service must stay on a free tier. No paid plans. The only cost is the `setlist.website` domain (bought through Vercel, renews yearly).
 - **No babysitting.** Nothing should pause, expire, or need manual restarts (that was the main problem with Supabase's free tier).
 - **Friends first, public later.** Launch to roughly 10–50 friends, then open signups once it's stable.
 - **No rush.** Build one phase at a time and finish each phase before starting the next.
@@ -13,7 +13,7 @@ This is a fresh remake. The old app is in `../setlist`: use it **only** as a ref
 | Piece | Choice | Notes |
 |---|---|---|
 | App | Next.js (App Router) + TypeScript + Tailwind | Mobile-friendly web app / PWA, no native app |
-| Hosting | Vercel Hobby (free) | `*.vercel.app` URL |
+| Hosting | Vercel Hobby (free) | Custom domain `setlist.website`; `www.` and `setlist-v2.vercel.app` redirect to it |
 | Database | Neon Postgres (free) | Sleeps when idle and wakes on the next request, so no manual unpausing |
 | ORM | Drizzle | Schema and migrations live in the repo |
 | Auth | Better Auth | Google sign-in + email/password. Users are stored in our own DB |
@@ -73,7 +73,7 @@ Stats need no tables; they're queries over ratings and listens.
   - Neon `dev` branch for local development (see Environments).
 
 ## Environments
-- Live site: https://setlist-v2.vercel.app (Vercel, deploys automatically from `main`).
+- Live site: https://setlist.website (Vercel, deploys automatically from `main`). `BETTER_AUTH_URL` on Vercel must match it, and Google's OAuth client must list it as an origin + redirect URI.
 - **For now, local dev and production share one Neon database.** Before real test data or friends arrive, create a Neon `dev` branch and point `.env.local` at it, keeping Vercel on the main branch.
 
 ## Conventions
