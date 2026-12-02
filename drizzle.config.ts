@@ -7,7 +7,7 @@ import { defineConfig } from "drizzle-kit";
 config({ path: ".env.local" });
 
 export default defineConfig({
-  schema: "./src/server/db/schema.ts", // where our tables are defined
+  schema: "./src/server/db/schema", // folder where our tables are defined
   out: "./drizzle", // where generated migration files go
   dialect: "postgresql",
   dbCredentials: {

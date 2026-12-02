@@ -11,7 +11,7 @@ npm run build    # check that a production build works
 npm run lint     # check the code for common mistakes
 
 # Database (needs DATABASE_URL in .env.local)
-npm run db:generate  # turn changes in src/server/db/schema.ts into a migration file
+npm run db:generate -- --name what_changed  # turn schema changes into a named migration file
 npm run db:migrate   # apply those migrations to the Neon database
 npm run db:studio    # open a browser view of the database tables
 ```
