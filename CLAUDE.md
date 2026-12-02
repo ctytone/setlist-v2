@@ -65,6 +65,13 @@ Stats need no tables; they're queries over ratings and listens.
 5. Stats page
 6. Give it to friends, fix what breaks, then open public signups
 
+## Progress
+- **Phase 1 done (2026-12-02):** Next.js 16.4.6, Neon + Drizzle, Better Auth (email/password + Google), deployed to Vercel.
+- **Before friends join (phase 6) checklist:**
+  - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
+  - Gmail SMTP: email verification + password reset.
+  - Neon `dev` branch for local development (see Environments).
+
 ## Environments
 - Live site: https://setlist-v2.vercel.app (Vercel, deploys automatically from `main`).
 - **For now, local dev and production share one Neon database.** Before real test data or friends arrive, create a Neon `dev` branch and point `.env.local` at it, keeping Vercel on the main branch.
