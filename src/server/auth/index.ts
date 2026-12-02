@@ -4,10 +4,10 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { nextCookies } from "better-auth/next-js";
 
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { requireEnv } from "@/server/env";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -25,15 +25,20 @@ export const auth = betterAuth({
 
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: requireEnv("GOOGLE_CLIENT_ID"),
+      clientSecret: requireEnv("GOOGLE_CLIENT_SECRET"),
       // Always show Google's account picker, so people with several
       // Google accounts can choose which one to use.
       prompt: "select_account",
     },
   },
 
-  // Lets sign-in/sign-up set cookies when called from Next.js server actions.
-  // Must stay the last plugin in the list.
-  plugins: [nextCookies()],
+  // Limits how often one visitor can hit sign-in endpoints (by default 3 tries
+  // per 10 seconds for sign-in/sign-up), which blocks password guessing.
+  // Counts are kept in the database: on Vercel every request may run on a
+  // different short-lived server, so counts kept in memory would be scattered
+  // and barely limit anything. Only active in production.
+  rateLimit: {
+    storage: "database",
+  },
 });

@@ -26,6 +26,7 @@ setlist-v2/
 │   ├── components/         Reusable UI pieces (star rating, album card, ...)
 │   ├── lib/                Small shared helpers that are safe anywhere
 │   └── server/             Server-only code. Never imported by the browser
+│       ├── env.ts          requireEnv(): reads a setting, fails clearly if missing
 │       ├── db/             Database connection + table definitions (Drizzle)
 │       ├── auth/           Sign-in setup (Better Auth)
 │       └── deezer/         The one place that talks to the Deezer API

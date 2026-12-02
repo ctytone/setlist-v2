@@ -5,15 +5,12 @@ import "server-only"; // build fails if a browser component imports this file
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 
-import * as schema from "./schema";
+import { requireEnv } from "@/server/env";
 
-const databaseUrl = process.env.DATABASE_URL_POOLED;
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL_POOLED is missing. Add it to .env.local (see .env.example).");
-}
+import * as schema from "./schema";
 
 // neon() talks to the database over HTTPS. That suits Vercel, where each
 // request runs briefly and a long-lived connection would just go to waste.
-const sql = neon(databaseUrl);
+const sql = neon(requireEnv("DATABASE_URL_POOLED"));
 
 export const db = drizzle(sql, { schema });
