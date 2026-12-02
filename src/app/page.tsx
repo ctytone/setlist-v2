@@ -1,20 +1,15 @@
-// The homepage ("/"). For now it's a placeholder that also shows whether
-// you're signed in. Real content arrives in later phases.
-import { Suspense } from "react";
-
-import { UserStatus } from "@/components/auth/user-status";
+// The homepage ("/"). For now: a welcome line and a big search box.
+// The activity feed replaces this in phase 4.
+import { SearchForm } from "@/components/search/search-form";
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
       <div className="flex flex-col gap-2">
         <h1 className="text-4xl font-semibold tracking-tight">Setlist</h1>
-        <p className="text-zinc-500">Your music diary. Coming soon.</p>
+        <p className="text-zinc-500">Your music diary. Find an album to get started.</p>
       </div>
-      {/* Everything above loads instantly. This part waits for the login check. */}
-      <Suspense fallback={<p className="text-sm text-zinc-400">…</p>}>
-        <UserStatus />
-      </Suspense>
+      <SearchForm />
     </main>
   );
 }

@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   // Don't advertise "X-Powered-By: Next.js" to every visitor.
   poweredByHeader: false,
 
+  // Album covers come straight from Deezer, which already offers each cover in
+  // several sizes (250px, 500px, ...). Skipping Vercel's image resizing keeps
+  // us clear of its monthly free-plan limit.
+  images: { unoptimized: true },
+
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

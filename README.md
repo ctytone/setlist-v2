@@ -21,15 +21,25 @@ npm run db:studio    # open a browser view of the database tables
 ```
 setlist-v2/
 ├── src/                    All app code
-│   ├── app/                Pages and routes. Folder names become URLs
-│   │                       (e.g. src/app/album/[id]/page.tsx → /album/123)
-│   ├── components/         Reusable UI pieces (star rating, album card, ...)
-│   ├── lib/                Small shared helpers that are safe anywhere
-│   └── server/             Server-only code. Never imported by the browser
+│   ├── app/                Pages. Folder names become URLs
+│   │   ├── page.tsx        /                  homepage
+│   │   ├── search/         /search?q=...      album search (live from Deezer)
+│   │   ├── album/[id]/     /album/42          album page (from OUR database)
+│   │   ├── album/deezer/   /album/deezer/123  saves a Deezer album, then → /album/42
+│   │   ├── (auth)/         /sign-in, /sign-up (brackets = not part of the URL)
+│   │   └── api/auth/       Better Auth's endpoints
+│   ├── components/         Reusable UI pieces, grouped by topic
+│   │   ├── layout/         Site header
+│   │   ├── auth/           Sign-in forms, buttons, user status
+│   │   ├── search/         Search box, results grid
+│   │   └── music/          Album cover, tracklist
+│   ├── lib/                Small helpers that are safe anywhere (formatting, auth client)
+│   └── server/             Server-only code. Never sent to the browser
 │       ├── env.ts          requireEnv(): reads a setting, fails clearly if missing
-│       ├── db/             Database connection + table definitions (Drizzle)
-│       ├── auth/           Sign-in setup (Better Auth)
-│       └── deezer/         The one place that talks to the Deezer API
+│       ├── db/             Database connection + table definitions (schema/)
+│       ├── auth/           Sign-in setup (Better Auth) + getCurrentUser()
+│       ├── deezer/         The ONLY code that talks to Deezer
+│       └── music/          Our catalog: save albums, read them back, search
 ├── drizzle/                Generated database migrations (don't hand-edit)
 ├── scripts/                One-off scripts, not part of the app
 │   └── import-old/         Imports Chris's ratings from the old Supabase app
