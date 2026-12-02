@@ -12,11 +12,11 @@ export async function UserStatus() {
 
   if (!user) {
     return (
-      <div className="flex gap-4 text-sm">
-        <Link href="/sign-in" className="hover:underline">
+      <div className="flex items-center gap-3 text-sm">
+        <Link href="/sign-in" className="font-medium text-ink-soft hover:text-ink">
           Sign in
         </Link>
-        <Link href="/sign-up" className="font-medium hover:underline">
+        <Link href="/sign-up" className="neu-key hidden rounded-full px-4 py-1.5 font-medium sm:inline-block">
           Create account
         </Link>
       </div>
@@ -24,8 +24,8 @@ export async function UserStatus() {
   }
 
   return (
-    <div className="flex items-center gap-4 text-sm">
-      <span className="font-medium">{user.name}</span>
+    <div className="flex items-center gap-3 text-sm">
+      <span className="hidden font-medium sm:inline">{user.name}</span>
       <SignOutButton />
     </div>
   );

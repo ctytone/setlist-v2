@@ -11,7 +11,7 @@ export const metadata = { title: "Sign in · Setlist" };
 export default function SignInPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Sign in</h1>
+      <h1 className="mb-6 font-display text-xl font-semibold tracking-tight">Sign in</h1>
       {/* Reads "?error=" from the address, so it waits for the request. */}
       <Suspense>
         <OAuthError />
@@ -19,9 +19,9 @@ export default function SignInPage() {
       <GoogleButton />
       <OrDivider />
       <SignInForm />
-      <p className="mt-6 text-sm text-zinc-500">
+      <p className="mt-6 text-sm text-ink-soft">
         New here?{" "}
-        <Link href="/sign-up" className="font-medium text-foreground underline">
+        <Link href="/sign-up" className="font-medium text-ink underline underline-offset-2">
           Create an account
         </Link>
       </p>

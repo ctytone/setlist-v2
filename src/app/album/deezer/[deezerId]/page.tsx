@@ -11,7 +11,7 @@ export const metadata = { title: "Opening album · Setlist" };
 
 export default function OpenDeezerAlbumPage({ params }: PageProps<"/album/deezer/[deezerId]">) {
   return (
-    <main className="flex flex-1 items-center justify-center p-6 text-zinc-500">
+    <main className="flex flex-1 items-center justify-center p-6 text-ink-soft">
       <Suspense fallback={<p>Opening album…</p>}>
         <SaveAndRedirect params={params} />
       </Suspense>

@@ -13,7 +13,7 @@ export function SignOutButton() {
   }
 
   return (
-    <button onClick={handleClick} className="text-sm text-zinc-500 underline">
+    <button onClick={handleClick} className="neu-key rounded-full px-4 py-1.5 text-sm font-medium">
       Sign out
     </button>
   );

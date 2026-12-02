@@ -4,10 +4,14 @@ import { SearchForm } from "@/components/search/search-form";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight">Setlist</h1>
-        <p className="text-zinc-500">Your music diary. Find an album to get started.</p>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-10 p-6">
+      <div className="flex flex-col gap-4">
+        <h1 className="font-display text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl">
+          Every album you&apos;ve heard, in one place.
+        </h1>
+        <p className="max-w-prose text-lg text-ink-soft">
+          Rate albums and songs, keep track of what you&apos;ve listened to, and see what your friends are playing.
+        </p>
       </div>
       <SearchForm />
     </main>

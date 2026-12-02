@@ -9,14 +9,14 @@ export const metadata = { title: "Create account · Setlist" };
 export default function SignUpPage() {
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">Create your account</h1>
+      <h1 className="mb-6 font-display text-xl font-semibold tracking-tight">Create your account</h1>
       {/* With Google there's no separate sign-up: the first sign-in creates the account. */}
       <GoogleButton />
       <OrDivider />
       <SignUpForm />
-      <p className="mt-6 text-sm text-zinc-500">
+      <p className="mt-6 text-sm text-ink-soft">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-medium text-foreground underline">
+        <Link href="/sign-in" className="font-medium text-ink underline underline-offset-2">
           Sign in
         </Link>
       </p>

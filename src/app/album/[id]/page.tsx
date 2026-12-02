@@ -15,10 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/album/[id]">): Pr
 
 export default function AlbumPage({ params }: PageProps<"/album/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col p-6">
+    <main className="mx-auto flex w-full max-w-4xl flex-col p-6 pt-10">
       {/* The album id comes from the address, so the content waits in Suspense.
           After the first visit, getAlbum() is cached, so this is near-instant. */}
-      <Suspense fallback={<p className="text-zinc-500">Loading album…</p>}>
+      <Suspense fallback={<p className="text-ink-soft">Loading album…</p>}>
         <AlbumContent params={params} />
       </Suspense>
     </main>
@@ -40,26 +40,32 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
-        <div className="w-48 shrink-0 sm:w-56">
-          <AlbumCover src={album.coverUrl} title={album.title} size={500} />
+        <div className="w-56 shrink-0 sm:w-64">
+          <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
         </div>
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">{album.title}</h1>
-          <p className="text-lg">{album.artist.name}</p>
-          <p className="text-sm text-zinc-500">{details.join(" · ")}</p>
-          {(album.genres.length > 0 || album.label) && (
-            <p className="text-sm text-zinc-500">
-              {[album.genres.join(", "), album.label].filter(Boolean).join(" · ")}
-            </p>
-          )}
+        <div className="flex min-w-0 flex-col gap-3">
+          <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+            {album.title}
+          </h1>
+          <p className="text-lg font-medium">{album.artist.name}</p>
+          {/* Small raised chips: type, year, number of songs, total length. */}
+          <ul className="flex flex-wrap gap-2 text-xs font-medium">
+            {details.map((detail) => (
+              <li key={detail} className="neu-raised-sm rounded-full px-3 py-1">
+                {detail}
+              </li>
+            ))}
+          </ul>
+          {album.genres.length > 0 && <p className="text-sm text-ink-soft">{album.genres.join(", ")}</p>}
+          {album.label && <p className="text-sm text-ink-soft">Released by {album.label}</p>}
         </div>
       </header>
 
       <Tracklist tracks={album.tracks} albumArtist={album.artist.name} />
 
-      <p className="text-xs text-zinc-400">
+      <p className="text-xs text-ink-soft">
         Album data from{" "}
-        <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline" target="_blank" rel="noreferrer">
+        <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline underline-offset-2" target="_blank" rel="noreferrer">
           Deezer
         </a>
       </p>

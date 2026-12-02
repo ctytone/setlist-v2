@@ -54,7 +54,7 @@ export function SignUpForm() {
           required
           className={inputClass}
         />
-        <span className="text-xs font-normal text-zinc-500">At least 8 characters</span>
+        <span className="text-xs font-normal text-ink-soft">At least 8 characters</span>
       </label>
       {error && <p className={errorClass}>{error}</p>}
       <button type="submit" disabled={pending} className={buttonClass}>

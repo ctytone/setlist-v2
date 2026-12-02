@@ -29,7 +29,7 @@ setlist-v2/
 │   │   ├── (auth)/         /sign-in, /sign-up (brackets = not part of the URL)
 │   │   └── api/auth/       Better Auth's endpoints
 │   ├── components/         Reusable UI pieces, grouped by topic
-│   │   ├── layout/         Site header
+│   │   ├── layout/         Site header + its nav keys
 │   │   ├── auth/           Sign-in forms, buttons, user status
 │   │   ├── search/         Search box, results grid
 │   │   └── music/          Album cover, tracklist
@@ -41,9 +41,11 @@ setlist-v2/
 │       ├── deezer/         The ONLY code that talks to Deezer
 │       └── music/          Our catalog: save albums, read them back, search
 ├── drizzle/                Generated database migrations (don't hand-edit)
+├── design/                 Original artwork (full-size logo files). Not served
 ├── scripts/                One-off scripts, not part of the app
 │   └── import-old/         Imports Chris's ratings from the old Supabase app
-├── public/                 Static files served as-is (icons, etc.)
+├── public/                 Static files served as-is
+│   └── brand/              Logo, wordmark and home-screen icons (sized for the web)
 │
 ├── CLAUDE.md               Project plan and rules
 ├── .env.example            Lists every secret the app needs (no real values)

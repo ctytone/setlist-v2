@@ -1,5 +1,5 @@
-// The numbered list of songs on an album page. Albums with more than one
-// disc get a "Disc 1", "Disc 2", ... heading above each disc's songs.
+// The numbered list of songs on an album page, on one raised panel. Albums
+// with more than one disc get a "Disc 1", "Disc 2", ... heading per disc.
 import { formatTrackLength } from "@/lib/format";
 import type { Album } from "@/server/music/albums";
 
@@ -10,31 +10,37 @@ export function Tracklist({ tracks, albumArtist }: { tracks: Track[]; albumArtis
   const showDiscHeadings = discs.length > 1;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="neu-raised flex flex-col gap-6 rounded-[28px] p-3 sm:p-5">
       {discs.map(([disc, discTracks]) => (
         <section key={disc}>
-          {showDiscHeadings && <h3 className="mb-2 text-sm font-semibold text-zinc-500">Disc {disc}</h3>}
-          <ol className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          {showDiscHeadings && (
+            <h3 className="mb-2 px-3 pt-2 font-display text-sm font-semibold">Disc {disc}</h3>
+          )}
+          <ol className="flex flex-col">
             {discTracks.map((track) => (
-              <li key={track.id} className="flex items-baseline gap-3 py-2">
-                <span className="w-6 shrink-0 text-right text-sm text-zinc-400 tabular-nums">
+              <li key={track.id} className="flex items-center gap-3 rounded-2xl px-2 py-2 sm:px-3">
+                {/* The track number sits in a small round dimple. */}
+                <span className="neu-inset flex size-8 shrink-0 items-center justify-center rounded-full text-xs text-ink-soft tabular-nums">
                   {track.trackPosition}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     {track.title}
                     {track.explicit && (
-                      <span className="ml-2 rounded bg-zinc-200 px-1 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                      <span
+                        title="Explicit"
+                        className="neu-inset ml-2 rounded-md px-1.5 py-0.5 align-middle text-[10px] font-semibold text-ink-soft"
+                      >
                         E
                       </span>
                     )}
                   </p>
                   {/* Only show the track's artist when it differs (features, compilations). */}
                   {track.artistName !== albumArtist && (
-                    <p className="truncate text-sm text-zinc-500">{track.artistName}</p>
+                    <p className="truncate text-sm text-ink-soft">{track.artistName}</p>
                   )}
                 </div>
-                <span className="shrink-0 text-sm text-zinc-400 tabular-nums">
+                <span className="shrink-0 text-sm text-ink-soft tabular-nums">
                   {formatTrackLength(track.durationSeconds)}
                 </span>
               </li>

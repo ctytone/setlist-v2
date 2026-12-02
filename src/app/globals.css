@@ -1,24 +1,153 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Setlist's look: "soft hardware" neumorphism. Everything is molded out of
+  one surface color, like the faceplate of a stereo. Things either stick OUT
+  of the surface (raised: buttons, panels) or are pressed INTO it (inset:
+  search boxes, cover wells).
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  The colors come from the Setlist logo (public/brand/logo.png): a deep plum
+  background with a pink-to-violet note. Dark mode is plum, light mode is a
+  soft lavender. The pink-to-violet gradient is the one accent, used for the
+  main button on each screen and for what's active or focused.
+
+  All colors and shadows live here as variables, so changing the look later
+  means editing this file, not every component.
+*/
+
+:root {
+  --surface: #ebe6f3; /* the "plastic" everything is molded from */
+  --ink: #241a36; /* main text */
+  --ink-soft: #5b4f72; /* secondary text (still readable: about 6:1 contrast) */
+  --accent: #c42f8c; /* pink, dark enough to read on lavender */
+  --brand: linear-gradient(135deg, #d43c98, #7b2fd6); /* the logo's pink to violet */
+  --danger: #b42318;
+
+  /* Neumorphism = two shadows: a dark one bottom-right, a light one top-left,
+     as if lit from the top-left corner. */
+  --shade: #c8bedb;
+  --shine: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface: #221a33;
+    --ink: #f1ecf8;
+    --ink-soft: #b4a9c9;
+    --accent: #ff6cc0;
+    --danger: #ff8a80;
+    --shade: #140f20;
+    --shine: #30254a;
   }
 }
 
+/* Makes the colors usable as Tailwind classes: bg-surface, text-ink, etc. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Keyboard focus: a pink ring, so it's always clear where you are. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---- The surface styles (use as classes, e.g. className="neu-raised") ---- */
+
+/* Sticks out: panels and cards. */
+@utility neu-raised {
+  background: var(--surface);
+  box-shadow:
+    8px 8px 18px var(--shade),
+    -8px -8px 18px var(--shine);
+}
+
+/* Sticks out a little: small tiles and chips. */
+@utility neu-raised-sm {
+  background: var(--surface);
+  box-shadow:
+    4px 4px 9px var(--shade),
+    -4px -4px 9px var(--shine);
+}
+
+/* Pressed in: text boxes, cover wells, track list grooves. */
+@utility neu-inset {
+  background: var(--surface);
+  box-shadow:
+    inset 5px 5px 10px var(--shade),
+    inset -5px -5px 10px var(--shine);
+}
+
+/* A button: raised, and it physically presses in when clicked. */
+@utility neu-key {
+  background: var(--surface);
+  box-shadow:
+    4px 4px 9px var(--shade),
+    -4px -4px 9px var(--shine);
+  transition: box-shadow 120ms ease;
+
+  &:hover {
+    box-shadow:
+      5px 5px 12px var(--shade),
+      -5px -5px 12px var(--shine);
+  }
+  &:active,
+  &[aria-current="page"] {
+    color: var(--accent);
+    box-shadow:
+      inset 3px 3px 7px var(--shade),
+      inset -3px -3px 7px var(--shine);
+  }
+  &:disabled {
+    box-shadow: none;
+    opacity: 0.6;
+  }
+}
+
+/* The main button on a screen: lit up in the logo's pink-to-violet. */
+@utility neu-key-brand {
+  background: var(--brand);
+  color: #ffffff;
+  box-shadow:
+    4px 4px 9px var(--shade),
+    -4px -4px 9px var(--shine);
+  transition:
+    box-shadow 120ms ease,
+    filter 120ms ease;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+  &:active {
+    box-shadow:
+      inset 3px 3px 7px rgb(0 0 0 / 0.35),
+      inset -2px -2px 5px rgb(255 255 255 / 0.15);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+/* Browsers paint autofilled boxes (saved emails, passwords) a bright color.
+   This keeps them looking like the rest of the form. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 600000s 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(input) {
+    transition: none !important;
+  }
 }

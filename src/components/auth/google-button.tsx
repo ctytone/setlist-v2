@@ -23,7 +23,7 @@ export function GoogleButton() {
       type="button"
       onClick={handleClick}
       disabled={pending}
-      className="flex w-full items-center justify-center gap-2 rounded-md border border-zinc-300 px-4 py-2 font-medium disabled:opacity-50 dark:border-zinc-700"
+      className="neu-key flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 font-medium"
     >
       <GoogleLogo />
       {pending ? "Opening Google…" : "Continue with Google"}
