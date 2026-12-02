@@ -49,7 +49,7 @@ This is a fresh remake. The old app is in `../setlist`: use it **only** as a ref
 - `activity` (user, type, target, created_at). Feed = rows from followed users, newest first
 
 Stats need no tables; they're queries over ratings and listens.
-Not decided yet: rating scale (e.g. 0.5–5 stars vs 1–10).
+**Rating scale (decided):** users see 0.5–5 stars in half-star steps. The DB stores an integer 1–10 (stars × 2). Convert only at the UI edge.
 
 ## Importing old data
 - Source: the old Supabase project (restorable for up to a year after pausing; it was archived Oct 2026). Export with CSV or `pg_dump`.
