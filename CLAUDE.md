@@ -65,6 +65,10 @@ Stats need no tables; they're queries over ratings and listens.
 5. Stats page
 6. Give it to friends, fix what breaks, then open public signups
 
+## Environments
+- Live site: https://setlist-v2.vercel.app (Vercel, deploys automatically from `main`).
+- **For now, local dev and production share one Neon database.** Before real test data or friends arrive, create a Neon `dev` branch and point `.env.local` at it, keeping Vercel on the main branch.
+
 ## Conventions
 - Secrets only in `.env.local` (never committed). Keep `.env.example` up to date.
 - Keep server-only code (DB, Deezer, auth) out of client components.
