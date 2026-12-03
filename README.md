@@ -29,7 +29,7 @@ setlist-v2/
 │   │   ├── (auth)/         /sign-in, /sign-up (brackets = not part of the URL)
 │   │   └── api/auth/       Better Auth's endpoints
 │   ├── components/         Reusable UI pieces, grouped by topic
-│   │   ├── layout/         Site header + its nav keys
+│   │   ├── layout/         Site header
 │   │   ├── auth/           Sign-in forms, buttons, user status
 │   │   ├── search/         Search box, results grid
 │   │   └── music/          Album cover, tracklist
