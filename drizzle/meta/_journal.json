@@ -22,6 +22,20 @@
       "when": 1796235046335,
       "tag": "0002_music_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796274106323,
+      "tag": "0003_ratings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796412478354,
+      "tag": "0004_my_albums",
+      "breakpoints": true
     }
   ]
 }

@@ -3,10 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { MyAlbumsButton } from "@/components/library/my-albums-button";
 import { AlbumCover } from "@/components/music/album-cover";
 import { Tracklist } from "@/components/music/tracklist";
+import { AlbumRating } from "@/components/ratings/rating-controls";
 import { formatRecordType, formatTotalLength, plural, releaseYear } from "@/lib/format";
 import { getAlbum } from "@/server/music/albums";
+import { getMyAlbumStatus } from "@/server/ratings/queries";
 
 export async function generateMetadata({ params }: PageProps<"/album/[id]">): Promise<Metadata> {
   const album = await loadAlbum((await params).id);
@@ -28,6 +31,11 @@ export default function AlbumPage({ params }: PageProps<"/album/[id]">) {
 async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">) {
   const album = await loadAlbum((await params).id);
   if (!album) notFound();
+
+  // Your ratings and whether it's in My Albums are personal, so they're looked
+  // up fresh on every visit (the album itself comes from the cache). Not awaited
+  // here: the page shows straight away and your parts fill in when they arrive.
+  const myStatus = getMyAlbumStatus(album.id);
 
   const totalSeconds = album.tracks.reduce((sum, t) => sum + t.durationSeconds, 0);
   const details = [
@@ -58,10 +66,18 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
           </ul>
           {album.genres.length > 0 && <p className="text-sm text-ink-soft">{album.genres.join(", ")}</p>}
           {album.label && <p className="text-sm text-ink-soft">Released by {album.label}</p>}
+          <div className="mt-2 flex flex-col gap-4">
+            <Suspense fallback={<div className="h-14" />}>
+              <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
+            </Suspense>
+            <Suspense fallback={null}>
+              <MyAlbumsButton status={myStatus} albumId={album.id} />
+            </Suspense>
+          </div>
         </div>
       </header>
 
-      <Tracklist tracks={album.tracks} albumArtist={album.artist.name} />
+      <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
 
       <p className="text-xs text-ink-soft">
         Album data from{" "}

@@ -1,11 +1,24 @@
-// The numbered list of songs on an album page, on one raised panel. Albums
+// The numbered list of songs on an album page, on one raised panel, with
+// your star rating on each song. Albums
 // with more than one disc get a "Disc 1", "Disc 2", ... heading per disc.
+import { Suspense } from "react";
+
+import { TrackRating } from "@/components/ratings/rating-controls";
 import { formatTrackLength } from "@/lib/format";
 import type { Album } from "@/server/music/albums";
+import type { MyAlbumStatus } from "@/server/ratings/queries";
 
 type Track = Album["tracks"][number];
 
-export function Tracklist({ tracks, albumArtist }: { tracks: Track[]; albumArtist: string }) {
+export function Tracklist({
+  tracks,
+  albumArtist,
+  ratings,
+}: {
+  tracks: Track[];
+  albumArtist: string;
+  ratings: Promise<MyAlbumStatus>; // your ratings, for the stars on each row
+}) {
   const discs = groupByDisc(tracks);
   const showDiscHeadings = discs.length > 1;
 
@@ -40,7 +53,10 @@ export function Tracklist({ tracks, albumArtist }: { tracks: Track[]; albumArtis
                     <p className="truncate text-sm text-ink-soft">{track.artistName}</p>
                   )}
                 </div>
-                <span className="shrink-0 text-sm text-ink-soft tabular-nums">
+                <Suspense fallback={<span className="w-[90px] shrink-0" />}>
+                  <TrackRating ratings={ratings} trackId={track.id} trackTitle={track.title} />
+                </Suspense>
+                <span className="w-10 shrink-0 text-right text-sm text-ink-soft tabular-nums">
                   {formatTrackLength(track.durationSeconds)}
                 </span>
               </li>

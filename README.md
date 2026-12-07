@@ -26,20 +26,25 @@ setlist-v2/
 │   │   ├── search/         /search?q=...      album search (live from Deezer)
 │   │   ├── album/[id]/     /album/42          album page (from OUR database)
 │   │   ├── album/deezer/   /album/deezer/123  saves a Deezer album, then → /album/42
+│   │   ├── my-albums/      /my-albums         the albums you've added, with your ratings
 │   │   ├── (auth)/         /sign-in, /sign-up (brackets = not part of the URL)
 │   │   └── api/auth/       Better Auth's endpoints
 │   ├── components/         Reusable UI pieces, grouped by topic
 │   │   ├── layout/         Site header
 │   │   ├── auth/           Sign-in forms, buttons, user status
 │   │   ├── search/         Search box, results grid
-│   │   └── music/          Album cover, tracklist
-│   ├── lib/                Small helpers that are safe anywhere (formatting, auth client)
+│   │   ├── music/          Album cover, tracklist
+│   │   ├── library/        The Add to My Albums button
+│   │   └── ratings/        Star rating control + the album/song rating widgets
+│   ├── lib/                Small helpers that are safe anywhere (formatting, ratings ↔ stars, auth client)
 │   └── server/             Server-only code. Never sent to the browser
 │       ├── env.ts          requireEnv(): reads a setting, fails clearly if missing
 │       ├── db/             Database connection + table definitions (schema/)
 │       ├── auth/           Sign-in setup (Better Auth) + getCurrentUser()
 │       ├── deezer/         The ONLY code that talks to Deezer
-│       └── music/          Our catalog: save albums, read them back, search
+│       ├── music/          Our catalog: save albums, read them back, search
+│       ├── library/        My Albums: list them (queries.ts), add/remove (actions.ts)
+│       └── ratings/        Read your ratings (queries.ts), save them (actions.ts)
 ├── drizzle/                Generated database migrations (don't hand-edit)
 ├── design/                 Original artwork (full-size logo files). Not served
 ├── scripts/                One-off scripts, not part of the app
