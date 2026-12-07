@@ -62,21 +62,31 @@ export function TrackRating({ ratings, trackId, trackTitle }: { ratings: Promise
 // Shows a change straight away, then saves it a moment later. Waiting a
 // moment means pressing an arrow key five times saves once, not five times.
 // If saving fails, the stars go back to the last saved rating.
+//
+// Each change gets a number (1, 2, 3...). When a save finishes, it only
+// touches the screen if no newer change has happened since. Otherwise an old,
+// slow save that failed could wipe out the rating you picked after it.
 function useSavedRating(initial: number | null, save: (rating: number | null) => Promise<{ ok: boolean; error?: string }>) {
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const saved = useRef(initial);
+  const saved = useRef(initial); // what the database holds, as far as we know
+  const latest = useRef(0); // number of the newest change
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   function change(next: number | null) {
+    const changeNumber = ++latest.current;
     setValue(next);
     setError(null);
     clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       const result = await save(next);
-      if (result.ok) {
-        saved.current = next;
-      } else {
+      // Next.js runs one Server Action at a time, in order, so a successful
+      // save really is the database's latest value, even if it's an old one.
+      if (result.ok) saved.current = next;
+      // A newer change happened meanwhile: leave the screen alone, its own
+      // save will report back.
+      if (changeNumber !== latest.current) return;
+      if (!result.ok) {
         setValue(saved.current);
         setError(result.error ?? "Couldn't save your rating. Try again.");
       }
