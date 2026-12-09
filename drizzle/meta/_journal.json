@@ -36,6 +36,20 @@
       "when": 1796412478354,
       "tag": "0004_my_albums",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796837152806,
+      "tag": "0005_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796837524063,
+      "tag": "0006_upload_avatars",
+      "breakpoints": true
     }
   ]
 }

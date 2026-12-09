@@ -1,29 +1,14 @@
-// The account parts of the top bar. Both are server components (no
-// "use client"): they check the login on the server, then send finished HTML.
-// Each must be wrapped in <Suspense>.
+// The account part of the top bar. A server component (no "use client"):
+// it checks the login on the server, then sends finished HTML.
+// Must be wrapped in <Suspense>.
 import Link from "next/link";
 
 import { getCurrentUser } from "@/server/auth/session";
+import { getAvatarUrl } from "@/server/profiles/queries";
 
-import { SignOutButton } from "./sign-out-button";
+import { Avatar } from "./avatar";
 
-/** Middle of the bar: your name, which opens My Albums. Empty when signed out. */
-export async function AccountLink() {
-  const user = await getCurrentUser();
-  if (!user) return null;
-
-  return (
-    <Link
-      href="/my-albums"
-      title="My Albums"
-      className="neu-key block max-w-[45vw] truncate rounded-full px-4 py-1.5 text-sm font-semibold sm:max-w-xs"
-    >
-      {user.name}
-    </Link>
-  );
-}
-
-/** Right of the bar: Sign out, or Sign in / Create account. */
+/** Right of the bar: your picture (opens your account page), or Sign in / Create account. */
 export async function UserStatus() {
   const user = await getCurrentUser();
 
@@ -40,5 +25,9 @@ export async function UserStatus() {
     );
   }
 
-  return <SignOutButton />;
+  return (
+    <Link href="/account" aria-label="Your account" title={user.name} className="neu-key block rounded-full p-1">
+      <Avatar name={user.name} image={await getAvatarUrl(user.id)} className="size-9" />
+    </Link>
+  );
 }

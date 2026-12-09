@@ -9,6 +9,7 @@ export function SignOutButton() {
 
   async function handleClick() {
     await authClient.signOut();
+    router.push("/"); // the account page makes no sense signed out
     router.refresh(); // re-render so the page shows the signed-out state
   }
 

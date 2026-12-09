@@ -3,8 +3,10 @@
 //   music.ts    artists, albums, tracks (our saved copy of Deezer data)
 //   ratings.ts  albumRatings, trackRatings (1–10, shown as 0.5–5 stars)
 //   library.ts  userAlbums ("My Albums": the albums each person has added)
+//   profiles.ts profiles, favoriteAlbums, avatars (public profile: username, bio, favourite four, picture)
 // Later: listens.ts, social.ts, ...
 export * from "./auth";
 export * from "./library";
 export * from "./music";
+export * from "./profiles";
 export * from "./ratings";
