@@ -42,3 +42,7 @@ next-env.d.ts
 
 # keep the example env file
 !.env.example
+
+# One-time import: report and manual matches hold personal rating data
+scripts/import-old/report.md
+scripts/import-old/overrides.json

@@ -51,11 +51,10 @@ This is a fresh remake. The old app is in `../setlist`: use it **only** as a ref
 Stats need no tables; they're queries over ratings and listens.
 **Rating scale (decided):** users see 0.5–5 stars in half-star steps. The DB stores an integer 1–10 (stars × 2). Convert only at the UI edge.
 
-## Importing old data
-- Source: the old Supabase project (restorable for up to a year after pausing; it was archived Oct 2026). Export with CSV or `pg_dump`.
-- Old schema (`../setlist/supabase/migrations/0001_init.sql`) has `albums`, `tracks`, `album_tracks`, `user_albums`, `song_ratings`, `tags`, and `item_statuses`, keyed by `spotify_id`. **There are no ISRC/UPC columns.**
-- So matching goes by **artist + album title** search on Deezer. The script writes a report of uncertain or missing matches for manual review. Never guess silently.
-- This is a one-time script in `scripts/import-old/`, run against Chris's account only.
+## Importing old data (done 2026-12-09)
+- Source: `../setlist/SETLIST-ARCHIVE.md`, the old app's export (36 albums, 443 song ratings with dates). The old Supabase project wasn't needed.
+- Script: `npm run import-old -- <archive path> <account email> [--apply]` (`scripts/import-old/`). Matches by **artist + album title** on Deezer and only imports when every rated song is on the album; anything else goes in `report.md` for manual review, with manual picks in `overrides.json` (both gitignored). Never guess silently.
+- Imported: album rating = the old derived average rounded to the nearest half star; songs marked heard and the album added to My Albums, all dated from the old rating dates. Safe to re-run: never overwrites ratings made in the new app.
 
 ## Build order
 1. Project setup: Next.js, Drizzle + Neon, Better Auth, deploy an empty app to Vercel
@@ -68,6 +67,7 @@ Stats need no tables; they're queries over ratings and listens.
 ## Progress
 - **Phase 1 done (2026-12-02):** Next.js 16.4.6, Neon + Drizzle, Better Auth (email/password + Google), deployed to Vercel.
 - **Phase 2 done (2026-12-02):** Deezer module, artists/albums/tracks tables, search, album pages (saved on first open, then read from our DB and cached).
+- **Phase 3 done (2026-12-09):** album + song ratings, My Albums, listening progress (`listens`), old data imported. Also added early: /account (profile, password, devices, CSV export, delete) and /u/<username> profiles with uploaded pictures.
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
   - Gmail SMTP: email verification + password reset. Email sign-up is switched off (`disableSignUp` in `src/server/auth/index.ts`) until then; turn it back on with `requireEmailVerification`, and restore an email form on `/sign-up`.
