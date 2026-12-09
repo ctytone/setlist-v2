@@ -4,30 +4,46 @@ import { useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
 
+import { errorClass } from "./form-styles";
+
 export function GoogleButton() {
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleClick() {
     setPending(true);
+    setError(null);
     // Sends the browser to Google's account picker. Google then sends it back
     // to /api/auth/callback/google, and Better Auth finishes signing in.
-    await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/", // where to land after a successful sign-in
       errorCallbackURL: "/sign-in", // where to land if something goes wrong
     });
+    // Couldn't even start (e.g. too many tries): unlock the button and say so.
+    if (error) {
+      setPending(false);
+      setError(error.message ?? "Couldn't open Google sign-in. Please try again.");
+    }
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={pending}
-      className="neu-key flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 font-medium"
-    >
-      <GoogleLogo />
-      {pending ? "Opening Google…" : "Continue with Google"}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={pending}
+        className="neu-key flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 font-medium"
+      >
+        <GoogleLogo />
+        {pending ? "Opening Google…" : "Continue with Google"}
+      </button>
+      {error && (
+        <p role="status" className={`${errorClass} mt-2`}>
+          {error}
+        </p>
+      )}
+    </>
   );
 }
 

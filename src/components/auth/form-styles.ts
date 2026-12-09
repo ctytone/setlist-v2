@@ -1,4 +1,4 @@
-// Tailwind classes shared by the sign-in and sign-up forms, so they match.
+// Tailwind classes shared by the sign-in form and Google button, so they match.
 // Text boxes are pressed into the surface (neu-inset); buttons stick out and
 // press in when clicked (neu-key). Both are defined in src/app/globals.css.
 export const labelClass = "flex flex-col gap-2 text-sm font-medium";

@@ -19,8 +19,19 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    // Email verification and password resets need email sending (Gmail SMTP),
-    // which we add in a later step.
+    // New accounts come only from Google for now: without email verification,
+    // anyone could sign up with a friend's address and lock them out of it.
+    // Existing email accounts can still sign in. Turn sign-up back on together
+    // with requireEmailVerification once Gmail SMTP is set up (phase 6).
+    disableSignUp: true,
+  },
+
+  // Lets people delete their account from /account. Deleting a user also
+  // deletes their ratings, My Albums and profile (the tables "cascade").
+  // Without a password, Better Auth only allows it if you signed in within the
+  // last day, so someone using a forgotten, still-open laptop can't do it.
+  user: {
+    deleteUser: { enabled: true },
   },
 
   socialProviders: {

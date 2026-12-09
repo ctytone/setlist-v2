@@ -6,7 +6,7 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { getAlbumDetails } from "@/server/deezer";
+import { DeezerError, getAlbumDetails } from "@/server/deezer";
 import { db } from "@/server/db";
 import { albums, artists, tracks } from "@/server/db/schema";
 
@@ -19,6 +19,9 @@ export async function saveAlbumFromDeezer(deezerId: number): Promise<number> {
   if (existing) return existing;
 
   const album = await getAlbumDetails(deezerId); // throws DeezerError if missing
+  // Deezer sometimes sends an album with no songs (e.g. blocked in our server's
+  // region). Saved like that, it would stay empty forever, so treat it as missing.
+  if (album.tracks.length === 0) throw new DeezerError(`Album ${deezerId} has no tracks`, true);
 
   // Subqueries that look up our ids by Deezer id inside the database. They let
   // all three inserts run as ONE batch, which the database treats as a single
@@ -54,27 +57,23 @@ export async function saveAlbumFromDeezer(deezerId: number): Promise<number> {
     // save quietly does nothing instead of failing.
     .onConflictDoNothing({ target: albums.deezerId });
 
-  if (album.tracks.length > 0) {
-    const saveTracks = db
-      .insert(tracks)
-      .values(
-        album.tracks.map((t) => ({
-          deezerId: t.deezerId,
-          albumId: albumIdSql,
-          title: t.title,
-          artistName: t.artistName,
-          diskNumber: t.diskNumber,
-          trackPosition: t.trackPosition,
-          durationSeconds: t.durationSeconds,
-          isrc: t.isrc,
-          explicit: t.explicit,
-        })),
-      )
-      .onConflictDoNothing({ target: tracks.deezerId });
-    await db.batch([saveArtist, saveAlbum, saveTracks]);
-  } else {
-    await db.batch([saveArtist, saveAlbum]);
-  }
+  const saveTracks = db
+    .insert(tracks)
+    .values(
+      album.tracks.map((t) => ({
+        deezerId: t.deezerId,
+        albumId: albumIdSql,
+        title: t.title,
+        artistName: t.artistName,
+        diskNumber: t.diskNumber,
+        trackPosition: t.trackPosition,
+        durationSeconds: t.durationSeconds,
+        isrc: t.isrc,
+        explicit: t.explicit,
+      })),
+    )
+    .onConflictDoNothing({ target: tracks.deezerId });
+  await db.batch([saveArtist, saveAlbum, saveTracks]);
 
   const savedId = await findAlbumIdByDeezerId(deezerId);
   if (!savedId) throw new Error(`Album ${deezerId} was not saved`);
@@ -90,11 +89,12 @@ async function findAlbumIdByDeezerId(deezerId: number): Promise<number | null> {
  * An album with its artist and tracks (in disc and track order), or null.
  *
  * Saved album data never changes, so the result is cached for a long time
- * ("max" = up to 30 days before re-checking). Repeat visits skip the database.
+ * ("max" = up to 30 days before re-checking). On Vercel this cache lives in
+ * one server's memory, so it only helps repeat visits that land on the same
+ * warm server; other visits still read the database.
  */
 export async function getAlbum(id: number) {
   "use cache";
-  cacheLife("max");
   cacheTag(`album-${id}`); // lets us clear this album's cache later if needed
 
   const album = await db.query.albums.findFirst({
@@ -108,6 +108,9 @@ export async function getAlbum(id: number) {
       },
     },
   });
+  // Only remember "not found" briefly: this id may belong to the next album someone saves.
+  if (album) cacheLife("max");
+  else cacheLife("seconds");
   return album ?? null;
 }
 

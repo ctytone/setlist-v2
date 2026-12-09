@@ -1,6 +1,7 @@
 // Album search. Results come live from Deezer (we only save an album once
-// someone opens it), but each search is cached for a while so repeated
-// searches don't hit Deezer again.
+// someone opens it), and each search is cached for a while. On Vercel that
+// cache lives in one server's memory, so it only saves a Deezer call when a
+// repeat search lands on the same warm server.
 import "server-only";
 
 import { cacheLife } from "next/cache";

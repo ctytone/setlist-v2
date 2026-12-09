@@ -70,7 +70,7 @@ Stats need no tables; they're queries over ratings and listens.
 - **Phase 2 done (2026-12-02):** Deezer module, artists/albums/tracks tables, search, album pages (saved on first open, then read from our DB and cached).
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
-  - Gmail SMTP: email verification + password reset.
+  - Gmail SMTP: email verification + password reset. Email sign-up is switched off (`disableSignUp` in `src/server/auth/index.ts`) until then; turn it back on with `requireEmailVerification`, and restore an email form on `/sign-up`.
   - Neon `dev` branch for local development (see Environments).
 
 ## Environments

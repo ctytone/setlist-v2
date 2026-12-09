@@ -43,7 +43,12 @@ export async function deezerGet<T>(path: string, params: Record<string, string |
 
     // Deezer reports most errors with a normal "200 OK" status and an "error"
     // object in the body, so every response has to be checked.
-    const body = (await response.json()) as T & DeezerErrorBody;
+    let body: T & DeezerErrorBody;
+    try {
+      body = await response.json();
+    } catch {
+      throw new DeezerError(`Deezer sent a reply that isn't JSON (${path})`); // e.g. a maintenance page
+    }
     if (!body.error) return body;
 
     if (body.error.code === QUOTA_EXCEEDED && attempt < MAX_RETRIES) {
