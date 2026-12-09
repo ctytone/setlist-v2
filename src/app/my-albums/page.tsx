@@ -53,6 +53,11 @@ async function MyAlbumsContent() {
                 <div className="flex flex-col gap-1 px-1 pb-1 text-sm">
                   <p className="line-clamp-2 font-semibold">{album.title}</p>
                   <p className="truncate text-ink-soft">{album.artistName}</p>
+                  <p className="text-xs text-ink-soft tabular-nums">
+                    {album.heardCount === album.trackCount && album.trackCount > 0
+                      ? "All songs heard"
+                      : `${album.heardCount} of ${album.trackCount} songs heard`}
+                  </p>
                   {album.rating ? (
                     <span className="mt-1 flex items-center gap-2">
                       <Stars value={album.rating} size="xs" />

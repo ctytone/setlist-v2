@@ -1,10 +1,10 @@
 // Reading "My Albums". Personal and changes often, so never cached.
 import "server-only";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/server/db";
-import { albumRatings, albums, artists, userAlbums } from "@/server/db/schema";
+import { albumRatings, albums, artists, listens, tracks, userAlbums } from "@/server/db/schema";
 
 /** Is this album in this person's My Albums? */
 export async function isInMyAlbums(userId: string, albumId: number): Promise<boolean> {
@@ -15,7 +15,7 @@ export async function isInMyAlbums(userId: string, albumId: number): Promise<boo
   return rows.length > 0;
 }
 
-/** Everything in this person's My Albums, newest first, with their album rating. */
+/** Everything in this person's My Albums, newest first, with their album rating and listening progress. */
 export async function getMyAlbums(userId: string) {
   return db
     .select({
@@ -26,6 +26,10 @@ export async function getMyAlbums(userId: string) {
       artistName: artists.name,
       rating: albumRatings.rating, // null if they haven't rated it
       addedAt: userAlbums.addedAt,
+      // Counted inside the database for each album ("subqueries"), so it's still one query.
+      trackCount: sql<number>`(select count(*) from ${tracks} where ${tracks.albumId} = ${albums.id})::int`,
+      heardCount: sql<number>`(select count(*) from ${listens} inner join ${tracks} on ${tracks.id} = ${listens.trackId}
+        where ${tracks.albumId} = ${albums.id} and ${listens.userId} = ${userId})::int`,
     })
     .from(userAlbums)
     .innerJoin(albums, eq(albums.id, userAlbums.albumId))

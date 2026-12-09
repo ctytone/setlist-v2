@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useRef, useState } from "react";
 
+import { useShowHeard } from "@/components/listening/listening";
 import { describeRating, toStars } from "@/lib/rating";
 import { rateAlbum, rateTrack } from "@/server/ratings/actions";
 import type { MyAlbumStatus } from "@/server/ratings/queries";
@@ -47,7 +48,13 @@ export function AlbumRating({ ratings, albumId, albumTitle }: { ratings: Promise
 /** Your rating for one song, at the end of its row in the track list. */
 export function TrackRating({ ratings, trackId, trackTitle }: { ratings: Promise<MyAlbumStatus>; trackId: number; trackTitle: string }) {
   const mine = use(ratings);
-  const { value, change, error } = useSavedRating(mine.tracks[trackId] ?? null, (rating) => rateTrack(trackId, rating));
+  const showHeard = useShowHeard();
+  const { value, change, error } = useSavedRating(mine.tracks[trackId] ?? null, async (rating) => {
+    const result = await rateTrack(trackId, rating);
+    // Rating a song marks it heard. The server already saved that; this updates the screen.
+    if (result.ok && rating !== null) showHeard?.(trackId);
+    return result;
+  });
 
   if (!mine.signedIn) return null;
 

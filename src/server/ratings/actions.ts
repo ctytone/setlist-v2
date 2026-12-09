@@ -11,7 +11,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { isValidRating } from "@/lib/rating";
 import { getCurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { albumRatings, trackRatings } from "@/server/db/schema";
+import { albumRatings, listens, trackRatings } from "@/server/db/schema";
 
 export type RateResult = { ok: true } | { ok: false; error: string };
 
@@ -51,13 +51,17 @@ export async function rateTrack(trackId: number, rating: number | null): Promise
     if (rating === null) {
       await db.delete(trackRatings).where(and(eq(trackRatings.userId, userId), eq(trackRatings.trackId, trackId)));
     } else {
-      await db
-        .insert(trackRatings)
-        .values({ userId, trackId, rating })
-        .onConflictDoUpdate({
-          target: [trackRatings.userId, trackRatings.trackId],
-          set: { rating, updatedAt: sql`now()` },
-        });
+      // Rating a song means you've heard it, so mark it heard in the same step.
+      await db.batch([
+        db
+          .insert(trackRatings)
+          .values({ userId, trackId, rating })
+          .onConflictDoUpdate({
+            target: [trackRatings.userId, trackRatings.trackId],
+            set: { rating, updatedAt: sql`now()` },
+          }),
+        db.insert(listens).values({ userId, trackId }).onConflictDoNothing(),
+      ]);
     }
     return { ok: true };
   } catch (error) {

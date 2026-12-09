@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { MyAlbumsButton } from "@/components/library/my-albums-button";
+import { ListeningProgress, ListeningProvider } from "@/components/listening/listening";
 import { AlbumCover } from "@/components/music/album-cover";
 import { Tracklist } from "@/components/music/tracklist";
 import { AlbumRating } from "@/components/ratings/rating-controls";
@@ -46,46 +47,52 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
   ].filter(Boolean);
 
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
-        <div className="w-56 shrink-0 sm:w-64">
-          <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
-        </div>
-        <div className="flex min-w-0 flex-col gap-3">
-          <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-            {album.title}
-          </h1>
-          <p className="text-lg font-medium">{album.artist.name}</p>
-          {/* Small raised chips: type, year, number of songs, total length. */}
-          <ul className="flex flex-wrap gap-2 text-xs font-medium">
-            {details.map((detail) => (
-              <li key={detail} className="neu-raised-sm rounded-full px-3 py-1">
-                {detail}
-              </li>
-            ))}
-          </ul>
-          {album.genres.length > 0 && <p className="text-sm text-ink-soft">{album.genres.join(", ")}</p>}
-          {album.label && <p className="text-sm text-ink-soft">Released by {album.label}</p>}
-          <div className="mt-2 flex flex-col gap-4">
-            <Suspense fallback={<div className="h-14" />}>
-              <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
-            </Suspense>
-            <Suspense fallback={null}>
-              <MyAlbumsButton status={myStatus} albumId={album.id} />
-            </Suspense>
+    // Shares "which songs are heard" between the progress bar and each song's check.
+    <ListeningProvider>
+      <article className="flex flex-col gap-8">
+        <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
+          <div className="w-56 shrink-0 sm:w-64">
+            <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
           </div>
-        </div>
-      </header>
+          <div className="flex min-w-0 flex-col gap-3">
+            <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+              {album.title}
+            </h1>
+            <p className="text-lg font-medium">{album.artist.name}</p>
+            {/* Small raised chips: type, year, number of songs, total length. */}
+            <ul className="flex flex-wrap gap-2 text-xs font-medium">
+              {details.map((detail) => (
+                <li key={detail} className="neu-raised-sm rounded-full px-3 py-1">
+                  {detail}
+                </li>
+              ))}
+            </ul>
+            {album.genres.length > 0 && <p className="text-sm text-ink-soft">{album.genres.join(", ")}</p>}
+            {album.label && <p className="text-sm text-ink-soft">Released by {album.label}</p>}
+            <div className="mt-2 flex flex-col gap-4">
+              <Suspense fallback={<div className="h-14" />}>
+                <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
+              </Suspense>
+              <Suspense fallback={null}>
+                <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
+              </Suspense>
+              <Suspense fallback={null}>
+                <MyAlbumsButton status={myStatus} albumId={album.id} />
+              </Suspense>
+            </div>
+          </div>
+        </header>
 
-      <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
+        <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
 
-      <p className="text-xs text-ink-soft">
-        Album data from{" "}
-        <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline underline-offset-2" target="_blank" rel="noreferrer">
-          Deezer
-        </a>
-      </p>
-    </article>
+        <p className="text-xs text-ink-soft">
+          Album data from{" "}
+          <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline underline-offset-2" target="_blank" rel="noreferrer">
+            Deezer
+          </a>
+        </p>
+      </article>
+    </ListeningProvider>
   );
 }
 

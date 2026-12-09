@@ -1,8 +1,9 @@
 // The numbered list of songs on an album page, on one raised panel, with
-// your star rating on each song. Albums
+// your star rating on each song and a "heard" check on its number. Albums
 // with more than one disc get a "Disc 1", "Disc 2", ... heading per disc.
 import { Suspense } from "react";
 
+import { HeardToggle, TrackNumber } from "@/components/listening/listening";
 import { TrackRating } from "@/components/ratings/rating-controls";
 import { formatTrackLength } from "@/lib/format";
 import type { Album } from "@/server/music/albums";
@@ -32,10 +33,10 @@ export function Tracklist({
           <ol className="flex flex-col">
             {discTracks.map((track) => (
               <li key={track.id} className="flex items-center gap-3 rounded-2xl px-2 py-2 sm:px-3">
-                {/* The track number sits in a small round dimple. */}
-                <span className="neu-inset flex size-8 shrink-0 items-center justify-center rounded-full text-xs text-ink-soft tabular-nums">
-                  {track.trackPosition}
-                </span>
+                {/* The track number sits in a small round dimple; click it to mark the song heard. */}
+                <Suspense fallback={<TrackNumber number={track.trackPosition} />}>
+                  <HeardToggle status={ratings} trackId={track.id} trackTitle={track.title} number={track.trackPosition} />
+                </Suspense>
                 <div className="min-w-0 flex-1">
                   <p className="truncate">
                     {track.title}
