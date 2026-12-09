@@ -67,6 +67,7 @@ Stats need no tables; they're queries over ratings and listens.
 ## Progress
 - **Phase 1 done (2026-12-02):** Next.js 16.4.6, Neon + Drizzle, Better Auth (email/password + Google), deployed to Vercel.
 - **Phase 2 done (2026-12-02):** Deezer module, artists/albums/tracks tables, search, album pages (saved on first open, then read from our DB and cached).
+- **Phase 5 (stats) done early (2026-12-09):** /stats with totals, rating spread, songs heard per month, top artists and top albums. Linked from My Albums.
 - **Phase 3 done (2026-12-09):** album + song ratings, My Albums, listening progress (`listens`), old data imported. Also added early: /account (profile, password, devices, CSV export, delete) and /u/<username> profiles with uploaded pictures.
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.

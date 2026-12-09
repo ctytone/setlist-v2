@@ -22,6 +22,10 @@
   --accent: #c42f8c; /* pink, dark enough to read on lavender */
   --brand: linear-gradient(135deg, #d43c98, #7b2fd6); /* the logo's pink to violet */
   --danger: #b42318;
+  /* Charts (stats page): bars and the hairline baseline. Checked with the
+     dataviz palette validator: in the lightness band and >= 3:1 on the surface. */
+  --chart: #c42f8c;
+  --chart-grid: #d3cae2;
 
   /* Neumorphism = two shadows: a dark one bottom-right, a light one top-left,
      as if lit from the top-left corner. */
@@ -36,6 +40,8 @@
     --ink-soft: #b4a9c9;
     --accent: #ff6cc0;
     --danger: #ff8a80;
+    --chart: #f25bb3; /* the accent pink is too light for bars on dark */
+    --chart-grid: #3a2e52;
     --shade: #140f20;
     --shine: #30254a;
   }
@@ -48,6 +54,8 @@
   --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-chart: var(--chart);
+  --color-chart-grid: var(--chart-grid);
   --font-sans: var(--font-body);
   --font-display: var(--font-display-face);
 }

@@ -34,7 +34,14 @@ async function MyAlbumsContent() {
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight">My Albums</h1>
-        {albums.length > 0 && <p className="text-sm text-ink-soft">{plural(albums.length, "album")}</p>}
+        {albums.length > 0 && (
+          <p className="text-sm text-ink-soft">
+            {plural(albums.length, "album")} ·{" "}
+            <Link href="/stats" className="font-medium text-ink underline underline-offset-2">
+              Your stats
+            </Link>
+          </p>
+        )}
       </div>
 
       {albums.length === 0 ? (
