@@ -1,6 +1,7 @@
 // The outer frame shared by every page: <html>, <body>, fonts, global styles.
 import type { Metadata } from "next";
 import { Onest, Unbounded } from "next/font/google";
+import { ViewTransition } from "react";
 
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -23,7 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
-        {children}
+        {/* Animates the page area whenever it changes (see "Page transitions" in globals.css). */}
+        <ViewTransition default="page">{children}</ViewTransition>
       </body>
     </html>
   );

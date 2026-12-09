@@ -63,6 +63,45 @@ body {
   outline-offset: 3px;
 }
 
+/* ---- Page transitions ----
+   When you move to another page, the old page fades out quickly and the new
+   one fades in while rising a few pixels. The page area is wrapped in
+   <ViewTransition default="page"> in src/app/layout.tsx; the top bar sits
+   outside it, so it stays still. Browsers without support just switch pages. */
+::view-transition-group(.page) {
+  animation: none; /* jump straight to the new page's size instead of morphing */
+}
+::view-transition-old(.page) {
+  animation: 120ms ease-in both page-fade reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    220ms ease-out 80ms both page-fade,
+    320ms ease-out both page-rise;
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-rise {
+  from {
+    translate: 0 10px;
+  }
+}
+/* Clicks during the short animation still reach the page. */
+::view-transition {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
 /* ---- The surface styles (use as classes, e.g. className="neu-raised") ---- */
 
 /* Sticks out: panels and cards. */
