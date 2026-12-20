@@ -33,7 +33,7 @@ export async function AlbumSearchResults({ query }: { query: string }) {
           <Link
             href={`/album/deezer/${album.deezerId}`}
             prefetch={false}
-            className="neu-key flex h-full flex-col gap-3 rounded-[22px] p-3"
+            className="neu-key flex h-full flex-col gap-3 rounded-lg p-3"
           >
             {/* The first row is visible straight away, so load those covers first. */}
             <AlbumCover src={album.coverUrl} title={album.title} size={250} eager={index < 4} />

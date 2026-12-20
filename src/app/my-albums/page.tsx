@@ -1,4 +1,6 @@
-// /my-albums — the albums you've added, newest first, with your rating.
+// /my-albums — the albums you've added, newest first, with your rating,
+// plus a "Keep listening" row of albums you've started but not finished.
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -7,7 +9,7 @@ import { AlbumCover } from "@/components/music/album-cover";
 import { Stars } from "@/components/ratings/stars";
 import { SearchForm } from "@/components/search/search-form";
 import { plural } from "@/lib/format";
-import { describeRating, toStars } from "@/lib/rating";
+import { describeRating } from "@/lib/rating";
 import { getCurrentUser } from "@/server/auth/session";
 import { getMyAlbums } from "@/server/library/queries";
 
@@ -15,9 +17,10 @@ export const metadata = { title: "My Albums · Setlist" };
 
 export default function MyAlbumsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6 pt-10">
+    // The top fades from the brand's plum into the dark panel.
+    <main className="flex w-full flex-1 flex-col gap-8 bg-linear-to-b from-[#3a1f4f] to-surface to-[320px] px-4 py-8 sm:px-6">
       {/* Who's signed in is only known per visit, so the list waits in Suspense. */}
-      <Suspense fallback={<h1 className="font-display text-2xl font-semibold tracking-tight">My Albums</h1>}>
+      <Suspense fallback={<h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">My Albums</h1>}>
         <MyAlbumsContent />
       </Suspense>
     </main>
@@ -29,15 +32,17 @@ async function MyAlbumsContent() {
   if (!user) redirect("/sign-in");
 
   const albums = await getMyAlbums(user.id);
+  // Started but not finished, most recently added first.
+  const inProgress = albums.filter((a) => a.heardCount > 0 && a.heardCount < a.trackCount).slice(0, 6);
 
   return (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">My Albums</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">My Albums</h1>
         {albums.length > 0 && (
-          <p className="text-sm text-ink-soft">
+          <p className="text-[15px] text-ink/85">
             {plural(albums.length, "album")} ·{" "}
-            <Link href="/stats" className="font-medium text-ink underline underline-offset-2">
+            <Link href="/stats" className="font-semibold text-ink hover:underline">
               Your stats
             </Link>
           </p>
@@ -45,42 +50,63 @@ async function MyAlbumsContent() {
       </div>
 
       {albums.length === 0 ? (
-        <div className="neu-raised flex flex-col gap-4 rounded-[28px] p-6">
+        <div className="neu-raised flex max-w-xl flex-col gap-4 rounded-lg p-6">
           <p>
             No albums yet. Search for one, open it, and press <span className="font-semibold">Add to My Albums</span>.
           </p>
           <SearchForm />
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4">
-          {albums.map((album, index) => (
-            <li key={album.id}>
-              <Link href={`/album/${album.id}`} className="neu-key flex h-full flex-col gap-3 rounded-[22px] p-3">
-                <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager={index < 4} />
-                <div className="flex flex-col gap-1 px-1 pb-1 text-sm">
-                  <p className="line-clamp-2 font-semibold">{album.title}</p>
-                  <p className="truncate text-ink-soft">{album.artistName}</p>
-                  <p className="text-xs text-ink-soft tabular-nums">
-                    {album.heardCount === album.trackCount && album.trackCount > 0
-                      ? "All songs heard"
-                      : `${album.heardCount} of ${album.trackCount} songs heard`}
-                  </p>
-                  {album.rating ? (
-                    <span className="mt-1 flex items-center gap-2">
-                      <Stars value={album.rating} size="xs" />
-                      <span className="sr-only">{describeRating(album.rating)}</span>
-                      <span aria-hidden="true" className="text-xs text-ink-soft tabular-nums">
-                        {toStars(album.rating)}
+        <>
+          {inProgress.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-2xl font-bold">Keep listening</h2>
+              <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {inProgress.map((album) => (
+                  <li key={album.id}>
+                    <Link href={`/album/${album.id}`} className="flex items-center gap-3 overflow-hidden rounded-md bg-ink/[0.07] pr-3 hover:bg-ink/[0.14]">
+                      <Image src={album.coverThumbUrl} alt="" width={64} height={64} className="size-16 shrink-0" />
+                      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span className="truncate font-bold">{album.title}</span>
+                        <span className="h-1 rounded-full bg-ink/20">
+                          <span className="block h-1 rounded-full bg-accent" style={{ width: `${(album.heardCount / album.trackCount) * 100}%` }} />
+                        </span>
                       </span>
-                    </span>
-                  ) : (
-                    <span className="mt-1 text-xs text-ink-soft">Not rated yet</span>
-                  )}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                      <span className="text-[13px] text-ink-soft tabular-nums">
+                        {album.heardCount}/{album.trackCount}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section className="flex flex-col gap-3">
+            <h2 className="text-2xl font-bold">All albums</h2>
+            <ul className="-mx-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+              {albums.map((album, index) => (
+                <li key={album.id}>
+                  <Link href={`/album/${album.id}`} className="flex h-full flex-col gap-2 rounded-lg p-2 hover:bg-raised sm:p-3">
+                    <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager={index < 6} />
+                    <span className="mt-1 truncate font-bold">{album.title}</span>
+                    <span className="truncate text-[13px] text-ink-soft">{album.artistName}</span>
+                    {album.rating ? (
+                      <span className="flex items-center gap-2">
+                        <Stars value={album.rating} size="xs" />
+                        <span className="sr-only">{describeRating(album.rating)}</span>
+                      </span>
+                    ) : (
+                      <span className="text-[13px] text-ink-soft">
+                        {album.heardCount === album.trackCount ? "All heard" : `${album.heardCount} of ${album.trackCount} heard`}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
       )}
     </>
   );

@@ -1,55 +1,38 @@
 @import "tailwindcss";
 
 /*
-  Setlist's look: "soft hardware" neumorphism. Everything is molded out of
-  one surface color, like the faceplate of a stereo. Things either stick OUT
-  of the surface (raised: buttons, panels) or are pressed INTO it (inset:
-  search boxes, cover wells).
+  Setlist's look: a dark streaming-app style. A black page, slightly lighter
+  panels with small rounded corners, white text, and the logo's pink-to-violet
+  gradient as the one accent (the main button on each screen, what's active).
+  Dark only, like most music apps.
 
-  The colors come from the Setlist logo (public/brand/logo.png): a deep plum
-  background with a pink-to-violet note. Dark mode is plum, light mode is a
-  soft lavender. The pink-to-violet gradient is the one accent, used for the
-  main button on each screen and for what's active or focused.
-
-  All colors and shadows live here as variables, so changing the look later
-  means editing this file, not every component.
+  All colors live here as variables, so changing the look later means editing
+  this file, not every component.
 */
 
 :root {
-  --surface: #ebe6f3; /* the "plastic" everything is molded from */
-  --ink: #241a36; /* main text */
-  --ink-soft: #5b4f72; /* secondary text (still readable: about 6:1 contrast) */
-  --accent: #c42f8c; /* pink, dark enough to read on lavender */
+  color-scheme: dark;
+  --page: #000000; /* behind everything */
+  --surface: #121212; /* the big panels pages sit on */
+  --raised: #1f1f1f; /* cards, chips, buttons on a panel */
+  --raised-hover: #2a2a2a;
+  --ink: #ffffff; /* main text */
+  --ink-soft: #b3b3b3; /* secondary text (about 9:1 on the panels) */
+  --accent: #ff6cc0; /* pink, for text and icons */
   --brand: linear-gradient(135deg, #d43c98, #7b2fd6); /* the logo's pink to violet */
-  --danger: #b42318;
-  /* Charts (stats page): bars and the hairline baseline. Checked with the
-     dataviz palette validator: in the lightness band and >= 3:1 on the surface. */
-  --chart: #c42f8c;
-  --chart-grid: #d3cae2;
-
-  /* Neumorphism = two shadows: a dark one bottom-right, a light one top-left,
-     as if lit from the top-left corner. */
-  --shade: #c8bedb;
-  --shine: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #221a33;
-    --ink: #f1ecf8;
-    --ink-soft: #b4a9c9;
-    --accent: #ff6cc0;
-    --danger: #ff8a80;
-    --chart: #f25bb3; /* the accent pink is too light for bars on dark */
-    --chart-grid: #3a2e52;
-    --shade: #140f20;
-    --shine: #30254a;
-  }
+  --danger: #ff8a80;
+  /* Charts (stats page). Checked with the dataviz palette validator against
+     the panel color: in the lightness band and >= 3:1. */
+  --chart: #f25bb3;
+  --chart-grid: #2a2a2a;
 }
 
 /* Makes the colors usable as Tailwind classes: bg-surface, text-ink, etc. */
 @theme inline {
+  --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-raised-hover: var(--raised-hover);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-accent: var(--accent);
@@ -57,11 +40,11 @@
   --color-chart: var(--chart);
   --color-chart-grid: var(--chart-grid);
   --font-sans: var(--font-body);
-  --font-display: var(--font-display-face);
+  --font-display: var(--font-body);
 }
 
 body {
-  background: var(--surface);
+  background: var(--page);
   color: var(--ink);
 }
 
@@ -110,54 +93,36 @@ body {
   }
 }
 
-/* ---- The surface styles (use as classes, e.g. className="neu-raised") ---- */
+/* ---- The surface styles (use as classes, e.g. className="neu-raised") ----
+   The names come from the earlier "neumorphism" look; they now mean flat panels. */
 
-/* Sticks out: panels and cards. */
+/* A panel or card. */
 @utility neu-raised {
-  background: var(--surface);
-  box-shadow:
-    8px 8px 18px var(--shade),
-    -8px -8px 18px var(--shine);
+  background: var(--raised);
 }
 
-/* Sticks out a little: small tiles and chips. */
+/* A small chip. */
 @utility neu-raised-sm {
-  background: var(--surface);
-  box-shadow:
-    4px 4px 9px var(--shade),
-    -4px -4px 9px var(--shine);
+  background: var(--raised);
 }
 
-/* Pressed in: text boxes, cover wells, track list grooves. */
+/* A field or groove: text boxes, progress tracks. */
 @utility neu-inset {
-  background: var(--surface);
-  box-shadow:
-    inset 5px 5px 10px var(--shade),
-    inset -5px -5px 10px var(--shine);
+  background: var(--raised-hover);
 }
 
-/* A button: raised, and it physically presses in when clicked. */
+/* A button or clickable card: lightens on hover. */
 @utility neu-key {
-  background: var(--surface);
-  box-shadow:
-    4px 4px 9px var(--shade),
-    -4px -4px 9px var(--shine);
-  transition: box-shadow 120ms ease;
+  background: var(--raised);
+  transition: background-color 120ms ease;
 
   &:hover {
-    box-shadow:
-      5px 5px 12px var(--shade),
-      -5px -5px 12px var(--shine);
+    background: var(--raised-hover);
   }
-  &:active,
   &[aria-current="page"] {
     color: var(--accent);
-    box-shadow:
-      inset 3px 3px 7px var(--shade),
-      inset -3px -3px 7px var(--shine);
   }
   &:disabled {
-    box-shadow: none;
     opacity: 0.6;
   }
 }
@@ -166,23 +131,20 @@ body {
 @utility neu-key-brand {
   background: var(--brand);
   color: #ffffff;
-  box-shadow:
-    4px 4px 9px var(--shade),
-    -4px -4px 9px var(--shine);
   transition:
-    box-shadow 120ms ease,
-    filter 120ms ease;
+    filter 120ms ease,
+    scale 120ms ease;
 
   &:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.1);
+    scale: 1.03;
   }
   &:active {
-    box-shadow:
-      inset 3px 3px 7px rgb(0 0 0 / 0.35),
-      inset -2px -2px 5px rgb(255 255 255 / 0.15);
+    scale: 0.98;
   }
   &:disabled {
     opacity: 0.6;
+    scale: 1;
   }
 }
 

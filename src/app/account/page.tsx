@@ -24,7 +24,7 @@ import { getAvatarUrl, getMyProfile } from "@/server/profiles/queries";
 
 export const metadata = { title: "Account · Setlist" };
 
-const panelClass = "neu-raised flex flex-col gap-4 rounded-[28px] p-6";
+const panelClass = "neu-raised flex flex-col gap-4 rounded-lg p-6";
 const headingClass = "font-display text-lg font-semibold tracking-tight";
 
 export default function AccountPage() {

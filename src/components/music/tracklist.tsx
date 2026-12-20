@@ -1,4 +1,4 @@
-// The numbered list of songs on an album page, on one raised panel, with
+// The numbered list of songs on an album page, with
 // your star rating on each song and a "heard" check on its number. Albums
 // with more than one disc get a "Disc 1", "Disc 2", ... heading per disc.
 import { Suspense } from "react";
@@ -24,21 +24,28 @@ export function Tracklist({
   const showDiscHeadings = discs.length > 1;
 
   return (
-    <div className="neu-raised flex flex-col gap-6 rounded-[28px] p-3 sm:p-5">
+    <div className="flex flex-col gap-6">
+      {/* Column titles, like a music app's song table. Hidden on phones, where rows are tight. */}
+      <div aria-hidden="true" className="-mb-4 hidden items-center gap-3 border-b border-raised px-3 pb-2 text-[13px] text-ink-soft sm:flex">
+        <span className="w-8 text-center">#</span>
+        <span className="flex-1">Title</span>
+        <span className="w-[90px]">Your rating</span>
+        <span className="w-10 text-right">Time</span>
+      </div>
       {discs.map(([disc, discTracks]) => (
         <section key={disc}>
           {showDiscHeadings && (
-            <h3 className="mb-2 px-3 pt-2 font-display text-sm font-semibold">Disc {disc}</h3>
+            <h3 className="mb-2 px-3 pt-2 text-sm font-bold">Disc {disc}</h3>
           )}
           <ol className="flex flex-col">
             {discTracks.map((track) => (
-              <li key={track.id} className="flex items-center gap-3 rounded-2xl px-2 py-2 sm:px-3">
+              <li key={track.id} className="flex items-center gap-3 rounded-md px-1 py-2 hover:bg-raised sm:px-3">
                 {/* The track number sits in a small round dimple; click it to mark the song heard. */}
                 <Suspense fallback={<TrackNumber number={track.trackPosition} />}>
                   <HeardToggle status={ratings} trackId={track.id} trackTitle={track.title} number={track.trackPosition} />
                 </Suspense>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">
+                  <p className="truncate font-medium">
                     {track.title}
                     {track.explicit && (
                       <span
@@ -57,7 +64,8 @@ export function Tracklist({
                 <Suspense fallback={<span className="w-[90px] shrink-0" />}>
                   <TrackRating ratings={ratings} trackId={track.id} trackTitle={track.title} />
                 </Suspense>
-                <span className="w-10 shrink-0 text-right text-sm text-ink-soft tabular-nums">
+                {/* Hidden on phones to leave the title room next to the stars. */}
+                <span className="hidden w-10 shrink-0 text-right text-sm text-ink-soft tabular-nums sm:inline">
                   {formatTrackLength(track.durationSeconds)}
                 </span>
               </li>

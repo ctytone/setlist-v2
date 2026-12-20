@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { LibrarySidebar } from "@/components/library/library-sidebar";
 import { MyAlbumsButton } from "@/components/library/my-albums-button";
 import { ListeningProgress, ListeningProvider } from "@/components/listening/listening";
 import { AlbumCover } from "@/components/music/album-cover";
@@ -19,10 +20,10 @@ export async function generateMetadata({ params }: PageProps<"/album/[id]">): Pr
 
 export default function AlbumPage({ params }: PageProps<"/album/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col p-6 pt-10">
+    <main className="flex w-full flex-1 flex-col">
       {/* The album id comes from the address, so the content waits in Suspense.
           After the first visit, getAlbum() is cached, so this is near-instant. */}
-      <Suspense fallback={<p className="text-ink-soft">Loading album…</p>}>
+      <Suspense fallback={<p className="p-6 text-ink-soft">Loading album…</p>}>
         <AlbumContent params={params} />
       </Suspense>
     </main>
@@ -40,59 +41,66 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
 
   const totalSeconds = album.tracks.reduce((sum, t) => sum + t.durationSeconds, 0);
   const details = [
-    formatRecordType(album.recordType),
     releaseYear(album.releaseDate),
     plural(album.tracks.length, "song"),
     formatTotalLength(totalSeconds),
   ].filter(Boolean);
 
   return (
-    // Shares "which songs are heard" between the progress bar and each song's check.
-    <ListeningProvider>
-      <article className="flex flex-col gap-8">
-        <header className="flex flex-col gap-6 sm:flex-row sm:items-end">
-          <div className="w-56 shrink-0 sm:w-64">
-            <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
-          </div>
-          <div className="flex min-w-0 flex-col gap-3">
-            <h1 className="font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-              {album.title}
-            </h1>
-            <p className="text-lg font-medium">{album.artist.name}</p>
-            {/* Small raised chips: type, year, number of songs, total length. */}
-            <ul className="flex flex-wrap gap-2 text-xs font-medium">
-              {details.map((detail) => (
-                <li key={detail} className="neu-raised-sm rounded-full px-3 py-1">
-                  {detail}
-                </li>
-              ))}
-            </ul>
-            {album.genres.length > 0 && <p className="text-sm text-ink-soft">{album.genres.join(", ")}</p>}
-            {album.label && <p className="text-sm text-ink-soft">Released by {album.label}</p>}
-            <div className="mt-2 flex flex-col gap-4">
+    <div className="flex flex-1 gap-2 lg:p-2">
+      <Suspense fallback={null}>
+        <LibrarySidebar currentAlbumId={album.id} />
+      </Suspense>
+
+      {/* Shares "which songs are heard" between the progress bar and each song's check. */}
+      <ListeningProvider>
+        <article className="flex min-w-0 flex-1 flex-col lg:overflow-hidden lg:rounded-lg">
+          {/* The header fades from the brand's violet into the dark panel. */}
+          <header className="flex flex-col gap-6 bg-linear-to-b from-[#4b3a8a] to-[#2b2154] px-4 pt-10 pb-6 sm:flex-row sm:items-end sm:px-6 sm:pt-14">
+            <div className="w-48 shrink-0 self-center sm:w-56 sm:self-auto">
+              <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-sm font-semibold">{formatRecordType(album.recordType)}</span>
+              <h1 className="text-4xl leading-none font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">{album.title}</h1>
+              <p className="mt-2 text-sm text-ink/85">
+                <span className="font-bold text-ink">{album.artist.name}</span>
+                {details.map((detail) => ` · ${detail}`)}
+              </p>
+            </div>
+          </header>
+
+          <div className="flex flex-col gap-6 bg-linear-to-b from-[#2b2154]/40 to-surface to-[220px] px-4 py-6 sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <Suspense fallback={<div className="h-14" />}>
                 <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
               </Suspense>
-              <Suspense fallback={null}>
-                <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
-              </Suspense>
+              <div className="w-full max-w-sm sm:w-64">
+                <Suspense fallback={null}>
+                  <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
+                </Suspense>
+              </div>
               <Suspense fallback={null}>
                 <MyAlbumsButton status={myStatus} albumId={album.id} />
               </Suspense>
             </div>
+
+            <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
+
+            <div className="flex flex-col gap-1 text-xs text-ink-soft">
+              {album.genres.length > 0 && <p>{album.genres.join(", ")}</p>}
+              {album.label && <p>Released by {album.label}</p>}
+              <p>
+                Album data from{" "}
+                <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline underline-offset-2" target="_blank" rel="noreferrer">
+                  Deezer
+                </a>
+              </p>
+            </div>
           </div>
-        </header>
-
-        <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
-
-        <p className="text-xs text-ink-soft">
-          Album data from{" "}
-          <a href={`https://www.deezer.com/album/${album.deezerId}`} className="underline underline-offset-2" target="_blank" rel="noreferrer">
-            Deezer
-          </a>
-        </p>
-      </article>
-    </ListeningProvider>
+        </article>
+      </ListeningProvider>
+    </div>
   );
 }
 

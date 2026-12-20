@@ -12,7 +12,7 @@ import { getMyStats } from "@/server/stats/queries";
 
 export const metadata = { title: "Stats · Setlist" };
 
-const panelClass = "neu-raised flex flex-col gap-4 rounded-[28px] p-6";
+const panelClass = "neu-raised flex flex-col gap-4 rounded-lg p-6";
 const headingClass = "font-display text-lg font-semibold tracking-tight";
 
 export default function StatsPage() {
@@ -128,7 +128,7 @@ async function StatsContent() {
 
 function Tile({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="neu-raised flex flex-col gap-1 rounded-[22px] p-4">
+    <div className="neu-raised flex flex-col gap-1 rounded-lg p-4">
       <dt className="text-xs font-medium text-ink-soft">{label}</dt>
       <dd className="font-display text-2xl font-semibold tabular-nums">{value}</dd>
       {detail && <dd className="text-xs text-ink-soft">{detail}</dd>}

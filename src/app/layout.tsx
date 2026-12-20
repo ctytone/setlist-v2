@@ -1,18 +1,17 @@
 // The outer frame shared by every page: <html>, <body>, fonts, global styles.
 import type { Metadata } from "next";
-import { Onest, Unbounded } from "next/font/google";
-import { ViewTransition } from "react";
+import { Figtree } from "next/font/google";
+import { Suspense, ViewTransition } from "react";
 
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { SiteHeader } from "@/components/layout/site-header";
 
 import "./globals.css";
 
 // Next.js downloads the fonts at build time and serves them from our own site,
 // so visitors' browsers never contact Google Fonts.
-// Unbounded: wide, rounded letters for the logo and big titles (matches the
-// soft, molded look). Onest: plain and easy to read for everything else.
-const display = Unbounded({ variable: "--font-display-face", subsets: ["latin"] });
-const body = Onest({ variable: "--font-body", subsets: ["latin"] });
+// Figtree: one clean, rounded sans for everything; titles use its heavy weights.
+const figtree = Figtree({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Setlist",
@@ -21,11 +20,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${figtree.variable} h-full antialiased`}>
+      {/* pb-20 on phones leaves room for the tab bar fixed to the bottom. */}
+      <body className="flex min-h-full flex-col pb-20 md:pb-2">
         <SiteHeader />
-        {/* Animates the page area whenever it changes (see "Page transitions" in globals.css). */}
-        <ViewTransition default="page">{children}</ViewTransition>
+        {/* The big dark panel every page sits on, inset from the black page on larger screens. */}
+        <div className="flex flex-1 flex-col overflow-hidden bg-surface md:mx-2 md:rounded-lg">
+          {/* Animates the page area whenever it changes (see "Page transitions" in globals.css). */}
+          <ViewTransition default="page">{children}</ViewTransition>
+        </div>
+        {/* It highlights the current page, which is only known per visit. */}
+        <Suspense fallback={null}>
+          <MobileNav />
+        </Suspense>
       </body>
     </html>
   );

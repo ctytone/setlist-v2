@@ -4,7 +4,7 @@
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
-      <div className="neu-raised w-full max-w-sm rounded-[28px] p-7">{children}</div>
+      <div className="neu-raised w-full max-w-sm rounded-lg p-7">{children}</div>
     </main>
   );
 }

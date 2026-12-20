@@ -49,7 +49,7 @@ async function ProfileContent({ params }: Pick<PageProps<"/u/[username]">, "para
           <ul className="grid grid-cols-2 gap-5 sm:grid-cols-4">
             {person.favorites.map((album) => (
               <li key={album.id}>
-                <Link href={`/album/${album.id}`} className="neu-key flex h-full flex-col gap-3 rounded-[22px] p-3">
+                <Link href={`/album/${album.id}`} className="neu-key flex h-full flex-col gap-3 rounded-lg p-3">
                   <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager />
                   <div className="flex flex-col gap-0.5 px-1 pb-1 text-sm">
                     <p className="line-clamp-2 font-semibold">{album.title}</p>
