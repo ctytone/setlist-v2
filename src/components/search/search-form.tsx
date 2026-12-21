@@ -2,15 +2,7 @@
 // so it works even before any JavaScript has loaded.
 // `compact` is the pill in the top bar: a magnifying glass on the left and no
 // button (press Enter to search).
-export function SearchForm({
-  defaultValue = "",
-  autoFocus = false,
-  compact = false,
-}: {
-  defaultValue?: string;
-  autoFocus?: boolean;
-  compact?: boolean;
-}) {
+export function SearchForm({ compact = false }: { compact?: boolean }) {
   return (
     <form
       action="/search"
@@ -28,13 +20,11 @@ export function SearchForm({
       <input
         type="search"
         name="q"
-        defaultValue={defaultValue}
-        autoFocus={autoFocus}
         autoComplete="off" // hide the browser's own list of past searches
         placeholder={compact ? "What do you want to rate?" : "Search albums or artists"}
         aria-label="Search albums or artists"
         maxLength={100}
-        className={`min-w-0 flex-1 rounded-full bg-transparent outline-none placeholder:text-ink-soft ${compact ? "py-2 text-[15px] text-ink" : "px-4 py-2"}`}
+        className={`min-w-0 flex-1 rounded-full bg-transparent font-bold outline-none placeholder:text-ink-soft ${compact ? "py-2 text-ink" : "px-4 py-2"}`}
       />
       {!compact && (
         <button type="submit" className="neu-key-brand rounded-full px-5 py-2 font-semibold">

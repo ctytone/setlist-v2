@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { LibrarySidebar } from "@/components/library/library-sidebar";
+import { ListenlistButton } from "@/components/library/listenlist-button";
 import { MyAlbumsButton } from "@/components/library/my-albums-button";
 import { ListeningProgress, ListeningProvider } from "@/components/listening/listening";
 import { AlbumCover } from "@/components/music/album-cover";
@@ -11,7 +12,7 @@ import { Tracklist } from "@/components/music/tracklist";
 import { AlbumRating } from "@/components/ratings/rating-controls";
 import { formatRecordType, formatTotalLength, plural, releaseYear } from "@/lib/format";
 import { getAlbum } from "@/server/music/albums";
-import { getMyAlbumStatus } from "@/server/ratings/queries";
+import { getMyAlbumStatus, type MyAlbumStatus } from "@/server/ratings/queries";
 
 export async function generateMetadata({ params }: PageProps<"/album/[id]">): Promise<Metadata> {
   const album = await loadAlbum((await params).id);
@@ -54,17 +55,17 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
 
       {/* Shares "which songs are heard" between the progress bar and each song's check. */}
       <ListeningProvider>
-        <article className="flex min-w-0 flex-1 flex-col lg:overflow-hidden lg:rounded-lg">
+        <article className="flex min-w-0 flex-1 flex-col font-bold lg:overflow-hidden lg:rounded-lg">
           {/* The header fades from the brand's violet into the dark panel. */}
           <header className="flex flex-col gap-6 bg-linear-to-b from-[#4b3a8a] to-[#2b2154] px-4 pt-10 pb-6 sm:flex-row sm:items-end sm:px-6 sm:pt-14">
-            <div className="w-48 shrink-0 self-center sm:w-56 sm:self-auto">
+            <div className="w-60 shrink-0 self-center sm:self-auto">
               <AlbumCover src={album.coverUrl} title={album.title} size={500} eager />
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-sm font-semibold">{formatRecordType(album.recordType)}</span>
+              <span>{formatRecordType(album.recordType)}</span>
               <h1 className="text-4xl leading-none font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">{album.title}</h1>
-              <p className="mt-2 text-sm text-ink/85">
-                <span className="font-bold text-ink">{album.artist.name}</span>
+              <p className="mt-2 text-ink/85">
+                <span className="text-ink">{album.artist.name}</span>
                 {details.map((detail) => ` · ${detail}`)}
               </p>
             </div>
@@ -75,7 +76,7 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
               <Suspense fallback={<div className="h-14" />}>
                 <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
               </Suspense>
-              <div className="w-full max-w-sm sm:w-64">
+              <div className="w-full">
                 <Suspense fallback={null}>
                   <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
                 </Suspense>
@@ -83,11 +84,14 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
               <Suspense fallback={null}>
                 <MyAlbumsButton status={myStatus} albumId={album.id} />
               </Suspense>
+              <Suspense fallback={null}>
+                <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
+              </Suspense>
             </div>
 
             <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />
 
-            <div className="flex flex-col gap-1 text-xs text-ink-soft">
+            <div className="flex flex-col gap-1 text-ink-soft">
               {album.genres.length > 0 && <p>{album.genres.join(", ")}</p>}
               {album.label && <p>Released by {album.label}</p>}
               <p>
@@ -102,6 +106,13 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
       </ListeningProvider>
     </div>
   );
+}
+
+// Only for albums that aren't in My Albums yet.
+async function AlbumListenlistButton({ status, deezerId, title }: { status: Promise<MyAlbumStatus>; deezerId: number; title: string }) {
+  const mine = await status;
+  if (!mine.signedIn || mine.inMyAlbums) return null;
+  return <ListenlistButton deezerId={deezerId} title={title} onListenlist={mine.onListenlist} />;
 }
 
 // Turns the id from the address into a number and loads the album.

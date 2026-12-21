@@ -1,7 +1,8 @@
 // The black bar at the top of every page:
 //   [icon + setlist]      [home] [ search…… ]      MY ALBUMS  FRIENDS  STATS  [account]
-// On phones: logo and account on top, the search box full width underneath,
-// and the links move to the tab bar at the bottom (components/layout/mobile-nav.tsx).
+// Home has no search box up here, because it has its own in the middle.
+// On phones: just the wordmark, centered on top, the search box full width underneath,
+// and the links and account move to the tab bar at the bottom (components/layout/mobile-nav.tsx).
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,19 +10,21 @@ import { Suspense } from "react";
 import { UserStatus } from "@/components/auth/user-status";
 import { SearchForm } from "@/components/search/search-form";
 
+import { HeaderSearch } from "./header-search";
+
 const linkClass = "text-sm font-bold text-ink-soft hover:text-ink";
 
 export function SiteHeader() {
   return (
     <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 md:flex-nowrap md:px-4 md:py-2">
-      <Link href="/" aria-label="Setlist home" className="flex shrink-0 items-center gap-3 rounded-lg">
-        <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="size-10 rounded-[10px]" />
-        {/* Stretched taller than its real shape (118×40) so it reads better at this size. */}
-        <Image src="/brand/wordmark-white.png" alt="" width={1178} height={300} loading="eager" className="h-10 w-[118px]" />
+      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg md:mx-0">
+        <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="hidden size-10 rounded-[10px] md:block" />
+        {/* A taller drawing of the wordmark (public/brand), so it reads well this small. */}
+        <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto" />
       </Link>
 
       {/* Phones: its own full-width row (order-3). From tablet width: the middle of the bar. */}
-      <div className="order-3 flex w-full items-center justify-center gap-2 md:order-2 md:w-auto md:flex-1">
+      <div className="order-3 flex w-full items-center justify-center gap-2 max-md:not-has-[form]:hidden md:order-2 md:w-auto md:flex-1">
         <Link
           href="/"
           aria-label="Home"
@@ -32,12 +35,15 @@ export function SiteHeader() {
           </svg>
         </Link>
         <div className="w-full md:max-w-[460px]">
-          <SearchForm compact />
+          {/* The fallback only shows on pages whose address is known per visit (like an album), never on Home. */}
+          <Suspense fallback={<SearchForm compact />}>
+            <HeaderSearch />
+          </Suspense>
         </div>
       </div>
 
-      <div className="order-2 ml-auto flex shrink-0 items-center gap-5 md:order-3 md:ml-0">
-        <nav aria-label="Main" className="hidden items-center gap-5 md:flex">
+      <div className="hidden shrink-0 items-center gap-5 md:order-3 md:flex">
+        <nav aria-label="Main" className="flex items-center gap-5">
           <Link href="/my-albums" className={linkClass}>
             My Albums
           </Link>

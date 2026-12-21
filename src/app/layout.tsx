@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { Suspense, ViewTransition } from "react";
 
+import { AccountTab } from "@/components/auth/user-status";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -31,7 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         {/* It highlights the current page, which is only known per visit. */}
         <Suspense fallback={null}>
-          <MobileNav />
+          <MobileNav
+            account={
+              <Suspense fallback={<span className="size-8" />}>
+                <AccountTab />
+              </Suspense>
+            }
+          />
         </Suspense>
       </body>
     </html>

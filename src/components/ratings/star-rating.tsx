@@ -18,7 +18,7 @@ export function StarRating({
   value,
   onChange,
   label,
-  size = "sm",
+  size = "md",
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
@@ -66,7 +66,8 @@ export function StarRating({
       onPointerLeave={() => setHover(null)}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className="relative shrink-0 cursor-pointer rounded-md"
+      // The padding makes the stars easier to tap without taking up more room.
+      className="relative -my-2 shrink-0 cursor-pointer rounded-md py-2"
     >
       <Stars value={hover ?? value ?? 0} size={size} dim={hover !== null && hover !== value} />
     </div>

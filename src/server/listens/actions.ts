@@ -4,10 +4,12 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
+import { refresh } from "next/cache";
 
 import { getCurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { listens } from "@/server/db/schema";
+import { listens, tracks } from "@/server/db/schema";
+import { moveToMyAlbums } from "@/server/library/listenlist";
 
 export type ListenResult = { ok: true } | { ok: false; error: string };
 
@@ -27,10 +29,14 @@ export async function setHeard(trackIds: number[], heard: boolean): Promise<List
   try {
     if (heard) {
       // Already heard ones keep their original date.
-      await db
-        .insert(listens)
-        .values(trackIds.map((trackId) => ({ userId: user.id, trackId })))
-        .onConflictDoNothing();
+      const [, moved] = await db.batch([
+        db
+          .insert(listens)
+          .values(trackIds.map((trackId) => ({ userId: user.id, trackId })))
+          .onConflictDoNothing(),
+        moveToMyAlbums(user.id, db.select({ id: tracks.albumId }).from(tracks).where(inArray(tracks.id, trackIds))),
+      ]);
+      if (moved.rowCount) refresh(); // the album page's list buttons changed
     } else {
       await db.delete(listens).where(and(eq(listens.userId, user.id), inArray(listens.trackId, trackIds)));
     }

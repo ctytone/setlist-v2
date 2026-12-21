@@ -8,10 +8,13 @@
 
 import { and, eq, sql } from "drizzle-orm";
 
+import { refresh } from "next/cache";
+
 import { isValidRating } from "@/lib/rating";
 import { getCurrentUser } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { albumRatings, listens, trackRatings } from "@/server/db/schema";
+import { albumRatings, listens, trackRatings, tracks } from "@/server/db/schema";
+import { moveToMyAlbums } from "@/server/library/listenlist";
 
 export type RateResult = { ok: true } | { ok: false; error: string };
 
@@ -26,13 +29,17 @@ export async function rateAlbum(albumId: number, rating: number | null): Promise
       await db.delete(albumRatings).where(and(eq(albumRatings.userId, userId), eq(albumRatings.albumId, albumId)));
     } else {
       // "Upsert": add the rating, or replace it if this person already rated this album.
-      await db
-        .insert(albumRatings)
-        .values({ userId, albumId, rating })
-        .onConflictDoUpdate({
-          target: [albumRatings.userId, albumRatings.albumId],
-          set: { rating, updatedAt: sql`now()` },
-        });
+      const [, moved] = await db.batch([
+        db
+          .insert(albumRatings)
+          .values({ userId, albumId, rating })
+          .onConflictDoUpdate({
+            target: [albumRatings.userId, albumRatings.albumId],
+            set: { rating, updatedAt: sql`now()` },
+          }),
+        moveToMyAlbums(userId, sql`(${albumId})`),
+      ]);
+      if (moved.rowCount) refresh(); // the album page's list buttons changed
     }
     return { ok: true };
   } catch (error) {
@@ -52,7 +59,7 @@ export async function rateTrack(trackId: number, rating: number | null): Promise
       await db.delete(trackRatings).where(and(eq(trackRatings.userId, userId), eq(trackRatings.trackId, trackId)));
     } else {
       // Rating a song means you've heard it, so mark it heard in the same step.
-      await db.batch([
+      const [, , moved] = await db.batch([
         db
           .insert(trackRatings)
           .values({ userId, trackId, rating })
@@ -61,7 +68,9 @@ export async function rateTrack(trackId: number, rating: number | null): Promise
             set: { rating, updatedAt: sql`now()` },
           }),
         db.insert(listens).values({ userId, trackId }).onConflictDoNothing(),
+        moveToMyAlbums(userId, db.select({ id: tracks.albumId }).from(tracks).where(eq(tracks.id, trackId))),
       ]);
+      if (moved.rowCount) refresh();
     }
     return { ok: true };
   } catch (error) {

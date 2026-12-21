@@ -46,6 +46,7 @@ This is a fresh remake. The old app is in `../setlist`: use it **only** as a ref
 - `artists`, `albums`, `tracks` (our saved copy of Deezer data, each with a unique `deezer_id`)
 - `album_ratings` (user, album, rating), `track_ratings` (user, track, rating)
 - `listens` (user, track, heard_at). Listening progress = heard tracks ÷ album tracks
+- `user_albums` (My Albums) and `listenlist_albums` (Listenlist: albums to hear later). Rating an album or hearing a song moves it from the Listenlist to My Albums
 - `activity` (user, type, target, created_at). Feed = rows from followed users, newest first
 
 Stats need no tables; they're queries over ratings and listens.
@@ -67,8 +68,9 @@ Stats need no tables; they're queries over ratings and listens.
 ## Progress
 - **Phase 1 done (2026-12-02):** Next.js 16.4.6, Neon + Drizzle, Better Auth (email/password + Google), deployed to Vercel.
 - **Phase 2 done (2026-12-02):** Deezer module, artists/albums/tracks tables, search, album pages (saved on first open, then read from our DB and cached).
-- **Phase 5 (stats) done early (2026-12-09):** /stats with totals, rating spread, songs heard per month, top artists and top albums. Linked from My Albums.
+- **Phase 5 (stats) done early (2026-12-09):** /stats with totals, rating spread, songs heard per month, top artists and top albums. Linked from the top bar and the phone tab bar.
 - **Phase 3 done (2026-12-09):** album + song ratings, My Albums, listening progress (`listens`), old data imported. Also added early: /account (profile, password, devices, CSV export, delete) and /u/<username> profiles with uploaded pictures.
+- **Listenlist added (2026-12-21):** save albums for later from search or an album page; shown as a dropdown on My Albums.
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
   - Gmail SMTP: email verification + password reset. Email sign-up is switched off (`disableSignUp` in `src/server/auth/index.ts`) until then; turn it back on with `requireEmailVerification`, and restore an email form on `/sign-up`.

@@ -26,31 +26,31 @@ export function Tracklist({
   return (
     <div className="flex flex-col gap-6">
       {/* Column titles, like a music app's song table. Hidden on phones, where rows are tight. */}
-      <div aria-hidden="true" className="-mb-4 hidden items-center gap-3 border-b border-raised px-3 pb-2 text-[13px] text-ink-soft sm:flex">
-        <span className="w-8 text-center">#</span>
+      <div aria-hidden="true" className="-mb-4 hidden items-center gap-3 border-b border-raised px-3 pb-2 text-ink-soft sm:flex">
+        <span className="w-10 text-center">#</span>
         <span className="flex-1">Title</span>
-        <span className="w-[90px]">Your rating</span>
-        <span className="w-10 text-right">Time</span>
+        <span className="w-[140px]">Your rating</span>
+        <span className="w-12 text-right">Time</span>
       </div>
       {discs.map(([disc, discTracks]) => (
         <section key={disc}>
           {showDiscHeadings && (
-            <h3 className="mb-2 px-3 pt-2 text-sm font-bold">Disc {disc}</h3>
+            <h3 className="mb-2 px-3 pt-2 font-bold">Disc {disc}</h3>
           )}
           <ol className="flex flex-col">
             {discTracks.map((track) => (
-              <li key={track.id} className="flex items-center gap-3 rounded-md px-1 py-2 hover:bg-raised sm:px-3">
+              <li key={track.id} className="flex items-center gap-3 rounded-md px-1 py-3 hover:bg-raised sm:px-3">
                 {/* The track number sits in a small round dimple; click it to mark the song heard. */}
                 <Suspense fallback={<TrackNumber number={track.trackPosition} />}>
                   <HeardToggle status={ratings} trackId={track.id} trackTitle={track.title} number={track.trackPosition} />
                 </Suspense>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">
+                  <p className="line-clamp-2 text-lg leading-snug">
                     {track.title}
                     {track.explicit && (
                       <span
                         title="Explicit"
-                        className="neu-inset ml-2 rounded-md px-1.5 py-0.5 align-middle text-[10px] font-semibold text-ink-soft"
+                        className="neu-inset ml-2 rounded-md px-1.5 py-0.5 align-middle text-[10px] text-ink-soft"
                       >
                         E
                       </span>
@@ -58,14 +58,14 @@ export function Tracklist({
                   </p>
                   {/* Only show the track's artist when it differs (features, compilations). */}
                   {track.artistName !== albumArtist && (
-                    <p className="truncate text-sm text-ink-soft">{track.artistName}</p>
+                    <p className="truncate text-ink-soft">{track.artistName}</p>
                   )}
                 </div>
-                <Suspense fallback={<span className="w-[90px] shrink-0" />}>
+                <Suspense fallback={<span className="w-[140px] shrink-0" />}>
                   <TrackRating ratings={ratings} trackId={track.id} trackTitle={track.title} />
                 </Suspense>
                 {/* Hidden on phones to leave the title room next to the stars. */}
-                <span className="hidden w-10 shrink-0 text-right text-sm text-ink-soft tabular-nums sm:inline">
+                <span className="hidden w-12 shrink-0 text-right text-ink-soft sm:inline">
                   {formatTrackLength(track.durationSeconds)}
                 </span>
               </li>

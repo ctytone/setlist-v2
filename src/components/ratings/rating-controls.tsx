@@ -3,26 +3,30 @@
 import Link from "next/link";
 import { use, useRef, useState } from "react";
 
-import { useShowHeard } from "@/components/listening/listening";
+import { useShowRating, useSongRatings } from "@/components/listening/listening";
+import { plural } from "@/lib/format";
 import { describeRating, toStars } from "@/lib/rating";
 import { rateAlbum, rateTrack } from "@/server/ratings/actions";
 import type { MyAlbumStatus } from "@/server/ratings/queries";
 
 import { StarRating } from "./star-rating";
+import { Stars } from "./stars";
 
 // The album page loads "my ratings" once and hands the same pending result
 // (a promise) to every star control on the page. `use()` waits for it, so each
 // control shows its fallback (see album page) until the ratings arrive.
 
-/** Your rating for the whole album, shown big under the title. */
+/** Your rating for the whole album, shown big under the title. The switch shows the average of your song ratings instead. */
 export function AlbumRating({ ratings, albumId, albumTitle }: { ratings: Promise<MyAlbumStatus>; albumId: number; albumTitle: string }) {
   const mine = use(ratings);
   const { value, change, error } = useSavedRating(mine.album, (rating) => rateAlbum(albumId, rating));
+  const songRatings = useSongRatings(mine);
+  const [showAverage, setShowAverage] = useState(false);
 
   if (!mine.signedIn) {
     return (
-      <p className="text-sm text-ink-soft">
-        <Link href="/sign-in" className="font-medium text-ink underline underline-offset-2">
+      <p className="text-ink-soft">
+        <Link href="/sign-in" className="text-ink underline underline-offset-2">
           Sign in
         </Link>{" "}
         to rate this album.
@@ -30,16 +34,46 @@ export function AlbumRating({ ratings, albumId, albumTitle }: { ratings: Promise
     );
   }
 
+  const average = songRatings.length > 0 ? songRatings.reduce((sum, rating) => sum + rating, 0) / songRatings.length : null;
+  const averageStars = average === null ? null : Number(toStars(average).toFixed(2)); // 3.6666 → 3.67
+  const shownStars = showAverage ? averageStars : value && toStars(value);
+
+  let message = value ? `You gave this ${describeRating(value)}.` : "Click a star to rate. Half stars work too.";
+  if (showAverage) {
+    message = averageStars === null ? "Rate some songs to see their average." : `${averageStars} stars across ${plural(songRatings.length, "rated song")}.`;
+  }
+
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center gap-3">
-        <StarRating value={value} onChange={change} label={`Your rating for ${albumTitle}`} size="lg" />
-        <span className="w-8 text-lg font-semibold tabular-nums" aria-hidden="true">
-          {value ? toStars(value) : ""}
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-3">
+        {showAverage ? (
+          <Stars value={average ?? 0} size="lg" />
+        ) : (
+          <StarRating value={value} onChange={change} label={`Your rating for ${albumTitle}`} size="lg" />
+        )}
+        <span className="w-10 text-lg" aria-hidden="true">
+          {shownStars}
         </span>
+        <div role="group" aria-label="Which rating to show" className="neu-inset flex rounded-full p-1">
+          {/* Placeholder names until Chris picks the wording. */}
+          {[
+            { label: "Mine", average: false },
+            { label: "Songs", average: true },
+          ].map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => setShowAverage(option.average)}
+              aria-pressed={showAverage === option.average}
+              className={`rounded-full px-3 py-1.5 ${showAverage === option.average ? "bg-ink text-page" : "text-ink-soft hover:text-ink"}`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <p role="status" className={`text-xs ${error ? "text-danger" : "text-ink-soft"}`}>
-        {error ?? (value ? `You gave this ${describeRating(value)}.` : "Click a star to rate. Half stars work too.")}
+      <p role="status" className={error ? "text-danger" : "text-ink-soft"}>
+        {error ?? message}
       </p>
     </div>
   );
@@ -48,11 +82,10 @@ export function AlbumRating({ ratings, albumId, albumTitle }: { ratings: Promise
 /** Your rating for one song, at the end of its row in the track list. */
 export function TrackRating({ ratings, trackId, trackTitle }: { ratings: Promise<MyAlbumStatus>; trackId: number; trackTitle: string }) {
   const mine = use(ratings);
-  const showHeard = useShowHeard();
+  const showRating = useShowRating();
   const { value, change, error } = useSavedRating(mine.tracks[trackId] ?? null, async (rating) => {
     const result = await rateTrack(trackId, rating);
-    // Rating a song marks it heard. The server already saved that; this updates the screen.
-    if (result.ok && rating !== null) showHeard?.(trackId);
+    if (result.ok) showRating?.(trackId, rating);
     return result;
   });
 
