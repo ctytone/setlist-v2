@@ -3,7 +3,7 @@
 // that can't be changed (like on the My Albums page).
 import { MAX_RATING } from "@/lib/rating";
 
-export const STAR_SIZES = { xs: 14, sm: 22, md: 28, lg: 36 }; // px per star
+export const STAR_SIZES = { xs: 14, sm: 22, md: 28, lg: 42 }; // px per star
 
 /** `value` is 1–10 like the database (0 = empty), or in between for an average. `dim` shows it as a preview. */
 export function Stars({ value, size, dim = false }: { value: number; size: keyof typeof STAR_SIZES; dim?: boolean }) {

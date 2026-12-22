@@ -38,6 +38,7 @@ export const albums = pgTable(
     recordType: text("record_type").notNull(), // album / ep / single / compile
     label: text("label"),
     upc: text("upc"), // barcode, handy for matching albums across services
+    spotifyUrl: text("spotify_url"), // filled in the first time someone clicks the Spotify logo
     genres: text("genres").array().notNull().default([]),
     explicit: boolean("explicit").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),

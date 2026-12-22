@@ -44,33 +44,42 @@ export function AlbumRating({ ratings, albumId, albumTitle }: { ratings: Promise
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-3 text-center">
+      {/* Equal space on both sides keeps the stars centered; the number sits in the right side. */}
+      <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2">
         {showAverage ? (
-          <Stars value={average ?? 0} size="lg" />
+          <div className="col-start-2">
+            <Stars value={average ?? 0} size="lg" />
+          </div>
         ) : (
-          <StarRating value={value} onChange={change} label={`Your rating for ${albumTitle}`} size="lg" />
+          <div className="col-start-2">
+            <StarRating value={value} onChange={change} label={`Your rating for ${albumTitle}`} size="lg" />
+          </div>
         )}
-        <span className="w-10 text-lg" aria-hidden="true">
+        <span className="col-start-3 text-left text-lg" aria-hidden="true">
           {shownStars}
         </span>
-        <div role="group" aria-label="Which rating to show" className="neu-inset flex rounded-full p-1">
-          {/* Placeholder names until Chris picks the wording. */}
-          {[
-            { label: "Mine", average: false },
-            { label: "Songs", average: true },
-          ].map((option) => (
-            <button
-              key={option.label}
-              type="button"
-              onClick={() => setShowAverage(option.average)}
-              aria-pressed={showAverage === option.average}
-              className={`rounded-full px-3 py-1.5 ${showAverage === option.average ? "bg-ink text-page" : "text-ink-soft hover:text-ink"}`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+      </div>
+      <div role="group" aria-label="Which rating to show" className="neu-inset relative grid w-fit grid-cols-2 rounded-full p-1">
+        {/* The white pill behind the chosen name. It slides across when you switch. */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-ink transition-transform duration-300 ease-out motion-reduce:transition-none ${showAverage ? "translate-x-full" : ""}`}
+        />
+        {[
+          { label: "My Rating", average: false },
+          { label: "Song Average", average: true },
+        ].map((option) => (
+          <button
+            key={option.label}
+            type="button"
+            onClick={() => setShowAverage(option.average)}
+            aria-pressed={showAverage === option.average}
+            className={`relative rounded-full px-3 py-2 whitespace-nowrap transition-colors duration-300 motion-reduce:transition-none ${showAverage === option.average ? "text-page" : "text-ink-soft hover:text-ink"}`}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
       <p role="status" className={error ? "text-danger" : "text-ink-soft"}>
         {error ?? message}

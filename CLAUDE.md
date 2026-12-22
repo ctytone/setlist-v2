@@ -21,7 +21,7 @@ This is a fresh remake. The old app is in `../setlist`: use it **only** as a ref
 | Music data | Deezer API (free, no key) | Search, album and track data, cover URLs |
 
 ### Decided against
-- **Spotify API.** Since Feb 2026, dev-mode apps need the owner to have Premium, are capped at 5 users, and are losing no-login metadata access. Extended Quota requires ~250k monthly users. No Spotify login, sync, or search.
+- **Spotify API.** Since Feb 2026, dev-mode apps need the owner to have Premium, are capped at 5 users, and are losing no-login metadata access. Extended Quota requires ~250k monthly users. No Spotify login, sync, or search. Album pages only *link* to Spotify: the address comes from MusicBrainz (free, no key, matched by barcode) on the first click and is saved in `albums.spotify_url`; no match falls back to a Spotify search link.
 - **Supabase free tier.** Projects pause after 7 days of low activity.
 
 ## Music data rules

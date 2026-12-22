@@ -32,7 +32,7 @@ export async function UserStatus() {
   );
 }
 
-/** Inside of the last tab on phones: your picture, or a person icon when signed out. The picture gets a ring on the account page. */
+/** Inside of the last tab on phones: your picture, or a person icon when signed out. The outline matches the other icons' lines: same thickness (2/24 of 28px), grey, and white on the account page. */
 export async function AccountTab() {
   const user = await getCurrentUser();
 
@@ -50,7 +50,7 @@ export async function AccountTab() {
 
   return (
     <>
-      <Avatar name={user.name} image={await getAvatarUrl(user.id)} className="size-8 text-sm ring-ink group-aria-[current=page]:ring-2" />
+      <Avatar name={user.name} image={await getAvatarUrl(user.id)} className="size-8 text-sm ring-[2.33px] ring-ink-soft group-aria-[current=page]:ring-ink" />
       <span className="sr-only">Profile</span>
     </>
   );

@@ -101,10 +101,10 @@ async function MyAlbumsContent() {
         <>
           <section className="flex flex-col gap-3">
             <h2 className="text-2xl font-bold">All albums</h2>
-            <ul className="-mx-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+            <ul className="-mx-1.5 grid grid-cols-3 sm:-mx-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
               {albums.map((album, index) => (
                 <li key={album.id}>
-                  <Link href={`/album/${album.id}`} className="flex h-full flex-col gap-2 rounded-lg p-2 hover:bg-raised sm:p-3">
+                  <Link href={`/album/${album.id}`} className="flex h-full flex-col gap-2 rounded-lg p-1.5 hover:bg-raised sm:p-3">
                     <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager={index < 6} />
                     <span className="mt-1 truncate font-bold">{album.title}</span>
                     <span className="truncate font-bold text-ink-soft">{album.artistName}</span>
