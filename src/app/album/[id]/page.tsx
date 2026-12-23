@@ -93,12 +93,15 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
 
           <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+              {/* Two equal columns, so both buttons are the same width. */}
+              <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:grid-cols-[11rem_11rem]">
+                <MyAlbumsButton status={myStatus} albumId={album.id} />
+                <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
+              </div>
               <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
               <div className="w-full">
                 <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
               </div>
-              <MyAlbumsButton status={myStatus} albumId={album.id} />
-              <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
             </div>
 
             <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />

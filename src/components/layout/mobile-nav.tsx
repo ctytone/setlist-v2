@@ -15,6 +15,7 @@ const tabs: { href: string; label: string; icon: ReactNode }[] = [
 
 const tabClass = "group relative flex min-h-16 flex-1 items-center justify-center";
 
+// The extra 1rem below the icons keeps them clear of the iPhone swipe bar.
 // Its own view-transition name keeps it still, and drawn above the page, while pages animate.
 // `account` is the inside of the last tab. It needs the login, which only the server can check, so the layout passes it in.
 export function MobileNav({ account }: { account: ReactNode }) {
@@ -24,7 +25,7 @@ export function MobileNav({ account }: { account: ReactNode }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 flex [view-transition-name:mobile-nav] border-t border-raised bg-page/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex [view-transition-name:mobile-nav] border-t border-raised bg-page/95 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur md:hidden"
     >
       {tabs.map((tab) => {
         // Search results belong to Home, where searches start.
@@ -34,7 +35,7 @@ export function MobileNav({ account }: { account: ReactNode }) {
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`${tabClass} ${active ? "text-ink" : "text-ink-soft"}`}
+            className={`${tabClass} ${active ? "text-ink" : "text-ink/50"}`}
           >
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {tab.icon}
@@ -47,7 +48,7 @@ export function MobileNav({ account }: { account: ReactNode }) {
       <Link
         href="/account"
         aria-current={onAccount ? "page" : undefined}
-        className={`${tabClass} ${onAccount ? "text-ink" : "text-ink-soft"}`}
+        className={`${tabClass} ${onAccount ? "text-ink" : "text-ink/50"}`}
       >
         {account}
       </Link>

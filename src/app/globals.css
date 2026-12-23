@@ -60,7 +60,16 @@ body {
    <ViewTransition default="page"> in src/app/layout.tsx; the top bar sits
    outside it, so it stays still. Browsers without support just switch pages. */
 ::view-transition-group(.page) {
-  animation: none; /* jump straight to the new page's size instead of morphing */
+  animation-duration: 0s; /* jump straight to the new page's size instead of morphing */
+}
+/* Phones, going to Home (the only page with no search form in the top bar): the top bar
+   goes away, so jumping would snap the old page up into its place. step-end keeps the
+   old page where it was until it has faded out. */
+@media (width < 48rem) {
+  :root:not(:has(header form))::view-transition-group(.page) {
+    animation-duration: 300ms;
+    animation-timing-function: step-end;
+  }
 }
 ::view-transition-old(.page) {
   animation: 300ms ease-in-out both page-fade reverse;
@@ -111,6 +120,7 @@ main:not(:has(.page-loading)) {
 /* Phones: Home's big title and the top bar's small one share the name "wordmark",
    so the browser shrinks and slides one into the other. */
 ::view-transition-group(wordmark) {
+  z-index: 1; /* above the old page, or the title only shows once that has faded */
   animation-duration: 500ms;
   animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); /* slow start, fast middle, slow stop */
 }

@@ -15,7 +15,7 @@ export default function HomePage() {
           <Image src="/brand/wordmark-white.png" alt="Setlist" width={1178} height={300} loading="eager" className="h-auto w-full max-md:[view-transition-name:wordmark]" />
         </h1>
         <p className="max-md:[view-transition-name:home-text] max-w-md text-lg text-ink-soft text-balance">
-          Rate albums and songs, keep track of what you&apos;ve listened to, and see what your friends are playing.
+          Your music diary.
         </p>
       </div>
       <div className="w-full max-w-156 max-md:[view-transition-name:home-search]">

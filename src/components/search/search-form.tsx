@@ -13,8 +13,8 @@ export function SearchForm({ compact = false }: { compact?: boolean }) {
     <FormTag
       action="/search"
       role="search"
-      className={`flex w-full items-center rounded-full ${
-        compact ? "h-12 gap-3 bg-raised px-4 text-ink-soft focus-within:ring-2 focus-within:ring-ink hover:bg-raised-hover" : "neu-inset gap-2 p-1.5"
+      className={`flex w-full items-center rounded-full focus-within:ring-2 focus-within:ring-ink ${
+        compact ? "h-12 gap-3 bg-raised px-4 text-ink-soft hover:bg-raised-hover" : "neu-inset gap-2 p-1.5"
       }`}
     >
       {compact && (
@@ -23,13 +23,14 @@ export function SearchForm({ compact = false }: { compact?: boolean }) {
         </button>
       )}
       <input
+        // outline-none!: the white ring around the whole bar shows focus instead of the site's pink one.
         type="search"
         name="q"
         autoComplete="off" // hide the browser's own list of past searches
         placeholder={compact ? "What do you want to rate?" : "Search albums or artists"}
         aria-label="Search albums or artists"
         maxLength={100}
-        className={`min-w-0 flex-1 rounded-full bg-transparent font-bold outline-none placeholder:text-ink-soft ${compact ? "py-2 text-ink" : "px-4 py-2"}`}
+        className={`min-w-0 flex-1 rounded-full bg-transparent font-bold outline-none! placeholder:text-ink-soft ${compact ? "py-2 text-ink" : "px-4 py-2"}`}
       />
       {!compact && (
         <button type="submit" className="neu-key-brand rounded-full px-5 py-2 font-semibold">

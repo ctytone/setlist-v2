@@ -28,7 +28,7 @@ export function ListenlistButton({ deezerId, title, onListenlist }: { deezerId: 
         disabled={pending}
         aria-pressed={on}
         aria-label={`Listenlist: ${title}`}
-        className="neu-key rounded-full px-5 py-2 font-bold"
+        className="neu-key rounded-full px-1 py-2 font-bold"
       >
         {on ? "✓ On Listenlist" : "+ Listenlist"}
       </button>

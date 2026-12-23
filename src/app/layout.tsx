@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${figtree.variable} h-full antialiased`}>
-      {/* pb-20 on phones leaves room for the tab bar fixed to the bottom. */}
-      <body className="flex min-h-full flex-col pb-20 md:pb-2">
+      {/* pb-24 on phones leaves room for the tab bar fixed to the bottom. */}
+      <body className="flex min-h-full flex-col pb-24 md:pb-2">
         <SiteHeader />
         {/* The big dark panel every page sits on, inset from the black page on larger screens. */}
         <div className="flex flex-1 flex-col overflow-hidden bg-surface md:mx-2 md:rounded-lg">

@@ -50,7 +50,7 @@ export async function AccountTab() {
 
   return (
     <>
-      <Avatar name={user.name} image={await getAvatarUrl(user.id)} className="size-8 text-sm ring-[2.33px] ring-ink-soft group-aria-[current=page]:ring-ink" />
+      <Avatar name={user.name} image={await getAvatarUrl(user.id)} className="size-8 text-sm ring-[2.33px] ring-ink/50 group-aria-[current=page]:ring-ink" />
       <span className="sr-only">Profile</span>
     </>
   );
