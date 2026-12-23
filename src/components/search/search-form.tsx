@@ -2,11 +2,16 @@
 // so it works even before any JavaScript has loaded.
 // `compact` is the pill in the top bar: a magnifying glass on the left and no
 // button (press Enter to search).
+import Form from "next/form";
+
 export function SearchForm({ compact = false }: { compact?: boolean }) {
+  // Home's box switches pages without a full reload, so the title can animate to the top bar.
+  // The top bar's box keeps the reload: it closes the phone keyboard, which would cover the results.
+  const FormTag = compact ? "form" : Form;
+
   return (
-    <form
+    <FormTag
       action="/search"
-      method="get"
       role="search"
       className={`flex w-full items-center rounded-full ${
         compact ? "h-12 gap-3 bg-raised px-4 text-ink-soft focus-within:ring-2 focus-within:ring-ink hover:bg-raised-hover" : "neu-inset gap-2 p-1.5"
@@ -31,7 +36,7 @@ export function SearchForm({ compact = false }: { compact?: boolean }) {
           Search
         </button>
       )}
-    </form>
+    </FormTag>
   );
 }
 

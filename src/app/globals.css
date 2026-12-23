@@ -55,30 +55,99 @@ body {
 }
 
 /* ---- Page transitions ----
-   When you move to another page, the old page fades out quickly and the new
-   one fades in while rising a few pixels. The page area is wrapped in
+   When you move to another page, the old page fades out and the new
+   one is revealed from top to bottom (see "ripple" below). The page area is wrapped in
    <ViewTransition default="page"> in src/app/layout.tsx; the top bar sits
    outside it, so it stays still. Browsers without support just switch pages. */
 ::view-transition-group(.page) {
   animation: none; /* jump straight to the new page's size instead of morphing */
 }
 ::view-transition-old(.page) {
-  animation: 120ms ease-in both page-fade reverse;
+  animation: 300ms ease-in-out both page-fade reverse;
+  z-index: 1; /* on top, or a new page with a solid background (My Albums) hides the fade */
+  /* Keep the old page its own size and centered; otherwise it stretches to the new page's width. */
+  width: auto;
+  inset-inline: 0;
+  margin-inline: auto;
 }
 ::view-transition-new(.page) {
-  animation:
-    220ms ease-out 80ms both page-fade,
-    320ms ease-out both page-rise;
+  animation: none; /* the ripple does the revealing */
+}
+/* Browsers normally add the two pages' light together, which would flash brighter. */
+::view-transition-old(.page),
+::view-transition-new(.page) {
+  mix-blend-mode: normal;
 }
 @keyframes page-fade {
   from {
     opacity: 0;
   }
 }
-@keyframes page-rise {
-  from {
-    translate: 0 10px;
+/* The ripple: a soft edge sweeps down the page and uncovers it. It starts the moment
+   the loading message is gone, which is when the whole page is ready.
+   To change the speed, change 1100ms. */
+main:not(:has(.page-loading)) {
+  animation: ripple 1100ms ease-in-out;
+}
+/* The mask is a tall sheet with a soft bottom edge: the page only shows where the
+   sheet covers it. It starts above the page and slides down. */
+@keyframes ripple {
+  from,
+  to {
+    mask: linear-gradient(to top, transparent, #000 40vh) no-repeat;
+    mask-size: 100% 1000vh;
   }
+  from {
+    mask-position: 0 -1000vh;
+  }
+  80% {
+    mask-position: 0 -860vh; /* one screen uncovered */
+  }
+  /* Then quickly past the rest, for when you go back to a page you had scrolled down. */
+  to {
+    mask-position: 0 0;
+  }
+}
+/* Phones: Home's big title and the top bar's small one share the name "wordmark",
+   so the browser shrinks and slides one into the other. */
+::view-transition-group(wordmark) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); /* slow start, fast middle, slow stop */
+}
+/* Home's text, search box and feedback button fade in place. As part of the page they would jump down
+   when the top bar appears above them. */
+::view-transition-old(home-text),
+::view-transition-old(home-search),
+::view-transition-old(home-feedback),
+::view-transition-new(home-text),
+::view-transition-new(home-search),
+::view-transition-new(home-feedback) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+}
+/* The top bar's title gives up the name once scrolled out of view; otherwise it
+   would fly in from far above on the next page. (Older browsers: it still flies.) */
+@utility header-wordmark {
+  view-transition-name: wordmark;
+  animation: drop-wordmark-name linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 100px; /* the name switches off halfway, at 50px */
+}
+@keyframes drop-wordmark-name {
+  to {
+    view-transition-name: none;
+  }
+}
+/* The two drawings have different shapes: stretch both to fit, so they overlap exactly. */
+::view-transition-old(wordmark),
+::view-transition-new(wordmark) {
+  height: 100%;
+}
+/* What a page shows until everything on it is ready. Invisible at first, so quick
+   loads never flash a message; it only fades in when the wait gets long. */
+@utility page-loading {
+  color: var(--ink-soft);
+  animation: 200ms ease-out 800ms both page-fade;
 }
 /* Clicks during the short animation still reach the page. */
 ::view-transition {
@@ -90,6 +159,9 @@ body {
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+  main:not(:has(.page-loading)) {
+    animation: none;
   }
 }
 

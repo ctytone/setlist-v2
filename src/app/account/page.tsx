@@ -31,7 +31,7 @@ export default function AccountPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6 pt-10">
       {/* Who's signed in is only known per visit, so the content waits in Suspense. */}
-      <Suspense fallback={<h1 className="font-display text-2xl font-semibold tracking-tight">Account</h1>}>
+      <Suspense fallback={<p className="page-loading">Loading…</p>}>
         <AccountContent />
       </Suspense>
     </main>

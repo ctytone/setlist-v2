@@ -1,6 +1,7 @@
 // The black bar at the top of every page:
 //   [icon + setlist]      [home] [ search…… ]      MY ALBUMS  FRIENDS  STATS  [account]
-// Home has no search box up here, because it has its own in the middle.
+// Home has no search box or logo up here, because it has its own big ones in the middle.
+// "No search form in the header" is how the CSS below knows it is on Home (see header-search.tsx).
 // On phones: just the wordmark, centered on top, the search box full width underneath,
 // and the links and account move to the tab bar at the bottom (components/layout/mobile-nav.tsx).
 import Image from "next/image";
@@ -16,11 +17,11 @@ const linkClass = "text-sm font-bold text-ink-soft hover:text-ink";
 
 export function SiteHeader() {
   return (
-    <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 md:flex-nowrap md:px-4 md:py-2">
-      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg md:mx-0">
+    <header className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-[form]:hidden md:flex-nowrap md:px-4 md:py-2">
+      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg group-not-has-[form]:hidden md:mx-0">
         <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="hidden size-10 rounded-[10px] md:block" />
         {/* A taller drawing of the wordmark (public/brand), so it reads well this small. */}
-        <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto" />
+        <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto max-md:header-wordmark" />
       </Link>
 
       {/* Phones: its own full-width row (order-3). From tablet width: the middle of the bar. */}

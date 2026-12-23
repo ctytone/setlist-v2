@@ -1,7 +1,6 @@
 // The grid of albums for a search. Runs on the server: it asks Deezer (through
 // our cached search) and sends back finished HTML.
 import Link from "next/link";
-import { Suspense } from "react";
 
 import { ListenlistButton } from "@/components/library/listenlist-button";
 import { AlbumCover } from "@/components/music/album-cover";
@@ -26,8 +25,8 @@ export async function AlbumSearchResults({ query }: { query: string }) {
     return <p className="text-ink-soft">No albums found for &ldquo;{query}&rdquo;. Try the artist&apos;s name or fewer words.</p>;
   }
 
-  // Not awaited: the results show straight away and the Listenlist buttons fill in.
-  const myLists = getMyLists(results.map((album) => album.deezerId));
+  // Awaited, so the results and their Listenlist buttons appear together.
+  const myLists = await getMyLists(results.map((album) => album.deezerId));
 
   return (
     <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4">
@@ -41,8 +40,8 @@ export async function AlbumSearchResults({ query }: { query: string }) {
             prefetch={false}
             className="neu-key flex flex-1 flex-col gap-3 rounded-lg p-3"
           >
-            {/* The first row is visible straight away, so load those covers first. */}
-            <AlbumCover src={album.coverUrl} title={album.title} size={250} eager={index < 4} />
+            {/* The first rows are visible straight away, so load those covers first. */}
+            <AlbumCover src={album.coverUrl} title={album.title} size={250} eager={index < 12} />
             <div className="flex flex-col gap-0.5 px-1 pb-1 text-sm">
               <p className="line-clamp-2 font-semibold">{album.title}</p>
               <p className="truncate text-ink-soft">{album.artistName}</p>
@@ -51,17 +50,14 @@ export async function AlbumSearchResults({ query }: { query: string }) {
               </p>
             </div>
           </Link>
-          <Suspense fallback={<div className="h-10" />}>
-            <ResultListButton myLists={myLists} deezerId={album.deezerId} title={album.title} />
-          </Suspense>
+          <ResultListButton lists={myLists} deezerId={album.deezerId} title={album.title} />
         </li>
       ))}
     </ul>
   );
 }
 
-async function ResultListButton({ myLists, deezerId, title }: { myLists: ReturnType<typeof getMyLists>; deezerId: number; title: string }) {
-  const lists = await myLists;
+function ResultListButton({ lists, deezerId, title }: { lists: Awaited<ReturnType<typeof getMyLists>>; deezerId: number; title: string }) {
   if (!lists) return null; // signed out
   if (lists.myAlbums.has(deezerId)) return <p className="py-2 text-center font-bold text-ink-soft">✓ In My Albums</p>;
   return <ListenlistButton deezerId={deezerId} title={title} onListenlist={lists.listenlist.has(deezerId)} />;

@@ -25,7 +25,7 @@ export default function AlbumPage({ params }: PageProps<"/album/[id]">) {
     <main className="flex w-full flex-1 flex-col">
       {/* The album id comes from the address, so the content waits in Suspense.
           After the first visit, getAlbum() is cached, so this is near-instant. */}
-      <Suspense fallback={<p className="p-6 text-ink-soft">Loading album…</p>}>
+      <Suspense fallback={<p className="page-loading p-6">Loading album…</p>}>
         <AlbumContent params={params} />
       </Suspense>
     </main>
@@ -37,8 +37,8 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
   if (!album) notFound();
 
   // Your ratings and whether it's in My Albums are personal, so they're looked
-  // up fresh on every visit (the album itself comes from the cache). Not awaited
-  // here: the page shows straight away and your parts fill in when they arrive.
+  // up fresh on every visit (the album itself comes from the cache). The parts below
+  // wait for this, and have no <Suspense> of their own, so the whole page appears at once.
   const myStatus = getMyAlbumStatus(album.id);
 
   const totalSeconds = album.tracks.reduce((sum, t) => sum + t.durationSeconds, 0);
@@ -50,9 +50,7 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
 
   return (
     <div className="flex flex-1 gap-2 lg:p-2">
-      <Suspense fallback={null}>
-        <LibrarySidebar currentAlbumId={album.id} />
-      </Suspense>
+      <LibrarySidebar currentAlbumId={album.id} />
 
       {/* Shares "which songs are heard" between the progress bar and each song's check. */}
       <ListeningProvider>
@@ -95,20 +93,12 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
 
           <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Suspense fallback={<div className="h-14" />}>
-                <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
-              </Suspense>
+              <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
               <div className="w-full">
-                <Suspense fallback={null}>
-                  <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
-                </Suspense>
+                <ListeningProgress status={myStatus} trackIds={album.tracks.map((t) => t.id)} />
               </div>
-              <Suspense fallback={null}>
-                <MyAlbumsButton status={myStatus} albumId={album.id} />
-              </Suspense>
-              <Suspense fallback={null}>
-                <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
-              </Suspense>
+              <MyAlbumsButton status={myStatus} albumId={album.id} />
+              <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
             </div>
 
             <Tracklist tracks={album.tracks} albumArtist={album.artist.name} ratings={myStatus} />

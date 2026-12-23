@@ -1,9 +1,7 @@
 // The numbered list of songs on an album page, with
 // your star rating on each song and a "heard" check on its number. Albums
 // with more than one disc get a "Disc 1", "Disc 2", ... heading per disc.
-import { Suspense } from "react";
-
-import { HeardToggle, TrackNumber } from "@/components/listening/listening";
+import { HeardToggle } from "@/components/listening/listening";
 import { TrackRating } from "@/components/ratings/rating-controls";
 import { formatTrackLength } from "@/lib/format";
 import type { Album } from "@/server/music/albums";
@@ -41,9 +39,7 @@ export function Tracklist({
             {discTracks.map((track) => (
               <li key={track.id} className="flex items-center gap-3 rounded-md px-1 py-3 hover:bg-raised sm:px-3">
                 {/* The track number sits in a small round dimple; click it to mark the song heard. */}
-                <Suspense fallback={<TrackNumber number={track.trackPosition} />}>
-                  <HeardToggle status={ratings} trackId={track.id} trackTitle={track.title} number={track.trackPosition} />
-                </Suspense>
+                <HeardToggle status={ratings} trackId={track.id} trackTitle={track.title} number={track.trackPosition} />
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-lg leading-snug">
                     {track.title}
@@ -61,9 +57,7 @@ export function Tracklist({
                     <p className="truncate text-ink-soft">{track.artistName}</p>
                   )}
                 </div>
-                <Suspense fallback={<span className="w-[140px] shrink-0" />}>
-                  <TrackRating ratings={ratings} trackId={track.id} trackTitle={track.title} />
-                </Suspense>
+                <TrackRating ratings={ratings} trackId={track.id} trackTitle={track.title} />
                 {/* Hidden on phones to leave the title room next to the stars. */}
                 <span className="hidden w-12 shrink-0 text-right text-ink-soft sm:inline">
                   {formatTrackLength(track.durationSeconds)}

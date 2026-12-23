@@ -22,7 +22,7 @@ export default function MyAlbumsPage() {
     // The top fades from the brand's plum into the dark panel.
     <main className="flex w-full flex-1 flex-col gap-8 bg-linear-to-b from-[#3a1f4f] to-surface to-[320px] px-4 py-8 sm:px-6">
       {/* Who's signed in is only known per visit, so the list waits in Suspense. */}
-      <Suspense fallback={<h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">My Albums</h1>}>
+      <Suspense fallback={<p className="page-loading">Loading…</p>}>
         <MyAlbumsContent />
       </Suspense>
     </main>
@@ -105,7 +105,7 @@ async function MyAlbumsContent() {
               {albums.map((album, index) => (
                 <li key={album.id}>
                   <Link href={`/album/${album.id}`} className="flex h-full flex-col gap-2 rounded-lg p-1.5 hover:bg-raised sm:p-3">
-                    <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager={index < 6} />
+                    <AlbumCover src={album.coverThumbUrl} title={album.title} size={250} eager={index < 21} />
                     <span className="mt-1 truncate font-bold">{album.title}</span>
                     <span className="truncate font-bold text-ink-soft">{album.artistName}</span>
                     {album.rating ? (

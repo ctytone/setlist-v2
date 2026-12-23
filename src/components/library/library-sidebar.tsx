@@ -2,7 +2,6 @@
 // jump between albums like a music app's library. Hidden on phones and
 // tablets, where My Albums is one tap away in the bottom bar / top bar.
 // Must be wrapped in <Suspense>: it checks who's signed in.
-import Image from "next/image";
 import Link from "next/link";
 
 import { getCurrentUser } from "@/server/auth/session";
@@ -20,7 +19,7 @@ export async function LibrarySidebar({ currentAlbumId }: { currentAlbumId: numbe
       </Link>
       {albums.length === 0 && <p className="px-2 text-sm text-ink-soft">Albums you add show up here.</p>}
       <ul className="flex flex-col">
-        {albums.map((album) => {
+        {albums.map((album, index) => {
           const current = album.id === currentAlbumId;
           return (
             <li key={album.id}>
@@ -29,7 +28,9 @@ export async function LibrarySidebar({ currentAlbumId }: { currentAlbumId: numbe
                 aria-current={current ? "page" : undefined}
                 className={`flex items-center gap-3 rounded-md p-2 hover:bg-raised-hover ${current ? "bg-raised-hover" : ""}`}
               >
-                <Image src={album.coverThumbUrl} alt="" width={48} height={48} className="size-12 shrink-0 rounded" />
+                {/* A plain <img> so the page waits for it (see album-cover.tsx). */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={album.coverThumbUrl} alt="" width={48} height={48} loading={index < 15 ? undefined : "lazy"} className="size-12 shrink-0 rounded" />
                 <span className="flex min-w-0 flex-col">
                   <span className={`truncate text-[15px] font-semibold ${current ? "text-accent" : ""}`}>{album.title}</span>
                   <span className="truncate text-[13px] text-ink-soft">

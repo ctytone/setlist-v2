@@ -111,8 +111,8 @@ export function HeardToggle({
   );
 }
 
-/** The plain number dimple: for signed-out visitors and while your progress loads. */
-export function TrackNumber({ number }: { number: number }) {
+/** The plain number dimple: for signed-out visitors. */
+function TrackNumber({ number }: { number: number }) {
   return (
     <span className="neu-inset grid size-10 shrink-0 place-items-center rounded-full text-sm text-ink-soft">{number}</span>
   );

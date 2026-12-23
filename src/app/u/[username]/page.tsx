@@ -16,7 +16,7 @@ export default function ProfilePage({ params }: PageProps<"/u/[username]">) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 p-6 pt-10">
       {/* The username comes from the address, so the content waits in Suspense. */}
-      <Suspense fallback={<p className="text-ink-soft">Loading profile…</p>}>
+      <Suspense fallback={<p className="page-loading">Loading profile…</p>}>
         <ProfileContent params={params} />
       </Suspense>
     </main>
