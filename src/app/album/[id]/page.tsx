@@ -73,18 +73,20 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
                 <span className="text-ink">{album.artist.name}</span>
                 {details.map((detail) => ` · ${detail}`)}
               </p>
-              <div className="mt-2">
-                <SpotifyButton album={{ id: album.id, title: album.title, artistName: album.artist.name, spotifyUrl: album.spotifyUrl }} />
-              </div>
             </div>
           </header>
 
           <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              {/* Two equal columns, so both buttons are the same width. */}
-              <div className="grid w-full grid-cols-2 gap-2 empty:hidden sm:grid-cols-[11rem_11rem]">
-                <MyAlbumsButton status={myStatus} albumId={album.id} />
-                <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
+              {/* Same-size buttons, centered on the page: Spotify and My Albums side by side, Listenlist below. */}
+              <div className="w-full">
+                <div className="mx-auto flex max-w-92 flex-wrap justify-center gap-2 text-sm/6 *:w-[calc(50%-0.25rem)]">
+                  <div className="flex flex-col">
+                    <SpotifyButton album={{ id: album.id, title: album.title, artistName: album.artist.name, spotifyUrl: album.spotifyUrl }} />
+                  </div>
+                  <MyAlbumsButton status={myStatus} albumId={album.id} />
+                  <AlbumListenlistButton status={myStatus} deezerId={album.deezerId} title={album.title} />
+                </div>
               </div>
               <AlbumRating ratings={myStatus} albumId={album.id} albumTitle={album.title} />
               <div className="w-full">

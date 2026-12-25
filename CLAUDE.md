@@ -71,6 +71,7 @@ Stats need no tables; they're queries over ratings and listens.
 - **Phase 5 (stats) done early (2026-12-09):** /stats with totals, rating spread, songs heard per month, top artists and top albums. Linked from the top bar and the phone tab bar.
 - **Phase 3 done (2026-12-09):** album + song ratings, My Albums, listening progress (`listens`), old data imported. Also added early: /account (profile, password, devices, CSV export, delete) and /u/<username> profiles with uploaded pictures.
 - **Listenlist added (2026-12-21):** save albums for later from search or an album page; shown as a dropdown on My Albums.
+- **NEXT UP (Chris, 2026-12-25): a Friends tab with a working friends list.** This starts phase 4. The desktop top bar already has a dimmed "Friends" placeholder (`src/components/layout/site-header.tsx`); the phone tab bar has none yet. Ask Chris first: one-way follows (the plan above) or friend requests both people accept?
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
   - Gmail SMTP: email verification + password reset. Email sign-up is switched off (`disableSignUp` in `src/server/auth/index.ts`) until then; turn it back on with `requireEmailVerification`, and restore an email form on `/sign-up`.
