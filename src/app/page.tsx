@@ -2,13 +2,15 @@
 // The activity feed replaces this in phase 4.
 import Image from "next/image";
 
+import { Earbuds } from "@/components/home/earbuds";
 import { SearchForm } from "@/components/search/search-form";
 
 export default function HomePage() {
   return (
     // Phones: the title, text, search box and feedback button each animate on their own (see "Phones" in
     // globals.css), so the page's ripple is off.
-    <main className="max-md:animate-none! relative flex w-full flex-1 flex-col items-center justify-center gap-10 px-6 py-20 text-center">
+    <main className="max-md:animate-none! relative isolate flex w-full flex-1 flex-col items-center justify-center gap-10 px-6 py-20 text-center">
+      <Earbuds />
       <div className="flex flex-col items-center gap-6">
         {/* The wordmark is the page title. */}
         <h1 className="w-full max-w-lg">
@@ -18,7 +20,8 @@ export default function HomePage() {
           Your music diary.
         </p>
       </div>
-      <div className="w-full max-w-156 max-md:[view-transition-name:home-search]">
+      {/* Phones: 1rem wider, to match the top bar's box exactly, so the text stays sharp while it slides up. */}
+      <div className="w-full max-w-156 max-md:w-[calc(100%+1rem)] max-md:[view-transition-name:search-bar]">
         <SearchForm />
       </div>
       {/* A Google Form; its answers land in Chris's Google Sheet. */}

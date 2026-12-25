@@ -6,5 +6,5 @@ import { usePathname } from "next/navigation";
 import { SearchForm } from "@/components/search/search-form";
 
 export function HeaderSearch() {
-  return usePathname() === "/" ? null : <SearchForm compact />;
+  return usePathname() === "/" ? null : <SearchForm inTopBar />;
 }

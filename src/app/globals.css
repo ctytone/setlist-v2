@@ -98,6 +98,16 @@ body {
 main:not(:has(.page-loading)) {
   animation: ripple 1100ms ease-in-out;
 }
+/* A page's own background (My Albums' purple) waits too, and ripples in with the rest. */
+main:has(.page-loading) {
+  background: none;
+}
+/* Phones, just left Home: hold the ripple until the top bar has dropped into place (see earbuds.tsx). */
+@media (width < 48rem) {
+  :root[data-left-home] main {
+    animation-play-state: paused;
+  }
+}
 /* The mask is a tall sheet with a soft bottom edge: the page only shows where the
    sheet covers it. It starts above the page and slides down. */
 @keyframes ripple {
@@ -118,39 +128,145 @@ main:not(:has(.page-loading)) {
   }
 }
 /* Phones: Home's big title and the top bar's small one share the name "wordmark",
-   so the browser shrinks and slides one into the other. */
-::view-transition-group(wordmark) {
-  z-index: 1; /* above the old page, or the title only shows once that has faded */
+   so the browser shrinks and slides one into the other. The two search boxes share "search-bar". */
+::view-transition-group(wordmark),
+::view-transition-group(search-bar) {
+  z-index: 2; /* above the old page and the top bar's black background */
   animation-duration: 500ms;
   animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1); /* slow start, fast middle, slow stop */
 }
-/* Home's text, search box and feedback button fade in place. As part of the page they would jump down
+/* Home's text and feedback button fade in place. As part of the page they would jump down
    when the top bar appears above them. */
 ::view-transition-old(home-text),
-::view-transition-old(home-search),
+::view-transition-old(home-glow),
 ::view-transition-old(home-feedback),
 ::view-transition-new(home-text),
-::view-transition-new(home-search),
+::view-transition-new(home-glow),
 ::view-transition-new(home-feedback) {
   animation-duration: 300ms;
   animation-timing-function: ease-in-out;
 }
-/* The top bar's title gives up the name once scrolled out of view; otherwise it
-   would fly in from far above on the next page. (Older browsers: it still flies.) */
+/* Earbuds: Home's two sides open like a curtain when you leave, and swing back in when you return.
+   --side is 1 for the left one and -1 for the right one, so both can share the same movement. */
+@utility earbud-left {
+  --side: 1;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 55%; /* a bit over half, so swaying across the middle doesn't get cut off */
+  transform-origin: 75% 0; /* swings from the top, around where the cable is */
+  view-transition-name: earbud-left;
+}
+@utility earbud-right {
+  --side: -1;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 55%;
+  transform-origin: 25% 0;
+  view-transition-name: earbud-right;
+}
+@utility earbud-swing-in {
+  animation: earbud-swing-in 1000ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes earbud-swing-in {
+  from {
+    rotate: calc(var(--side) * 55deg);
+    translate: calc(var(--side) * -80%) 0;
+  }
+  /* A touch too far, then settle, like something hanging would. */
+  70% {
+    rotate: calc(var(--side) * -1.2deg);
+    translate: 0 0;
+  }
+}
+@keyframes earbud-swing-away {
+  to {
+    rotate: calc(var(--side) * 55deg);
+    translate: calc(var(--side) * -80%) 0;
+  }
+}
+::view-transition-old(earbud-left),
+::view-transition-old(earbud-right) {
+  animation: earbud-swing-away 600ms cubic-bezier(0.5, 0, 0.75, 0.6) both;
+}
+::view-transition-old(earbud-left) {
+  --side: 1;
+  transform-origin: 75% 0;
+}
+::view-transition-old(earbud-right) {
+  --side: -1;
+  transform-origin: 25% 0;
+}
+::view-transition-new(earbud-left),
+::view-transition-new(earbud-right) {
+  animation: none;
+}
+/* Leaving Home, the title and search box wait a moment for the earbuds to start opening. */
+:root:has(header form)::view-transition-group(wordmark),
+:root:has(header form)::view-transition-group(search-bar) {
+  animation-delay: 120ms;
+}
+/* Phones: the top bar's black background drops down like a curtain when you leave Home, and lifts
+   when you go back. It's in front of the earbuds, but behind the title and search box. */
+@utility header-bar {
+  background: var(--page);
+  view-transition-name: top-bar;
+  @apply drop-name-on-scroll;
+  animation-range: 0 250px; /* keeps the name until the whole bar (124px) is out of view */
+}
+::view-transition-group(top-bar) {
+  z-index: 1;
+}
+/* :only-child = the bar is only on one of the two pages, so it's arriving or leaving. */
+::view-transition-new(top-bar):only-child {
+  animation: bar-lifted 500ms cubic-bezier(0.76, 0, 0.24, 1) 120ms both; /* same timing as the title */
+}
+::view-transition-old(top-bar):only-child {
+  animation: bar-lifted 500ms cubic-bezier(0.76, 0, 0.24, 1) both reverse;
+}
+@keyframes bar-lifted {
+  from {
+    translate: 0 -100%;
+  }
+}
+/* A strip in the panel color, always hidden behind the bar. It shows while the bar is still dropping;
+   without it that area would already be black and you wouldn't see the bar move. */
+@media (width < 48rem) {
+  body::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 124px; /* the top bar's height */
+    z-index: -1;
+    background: var(--surface);
+  }
+}
+/* The top bar's title and search box give up their names once scrolled out of view; otherwise they
+   would fly in from far above on the next page. (Older browsers: they still fly.) */
 @utility header-wordmark {
   view-transition-name: wordmark;
-  animation: drop-wordmark-name linear both;
+  @apply drop-name-on-scroll;
+}
+@utility header-search {
+  view-transition-name: search-bar;
+  @apply drop-name-on-scroll;
+}
+@utility drop-name-on-scroll {
+  animation: drop-name linear both;
   animation-timeline: scroll(root);
   animation-range: 0 100px; /* the name switches off halfway, at 50px */
 }
-@keyframes drop-wordmark-name {
+@keyframes drop-name {
   to {
     view-transition-name: none;
   }
 }
-/* The two drawings have different shapes: stretch both to fit, so they overlap exactly. */
+/* The two versions have different shapes: stretch both to fit, so they overlap exactly. */
 ::view-transition-old(wordmark),
-::view-transition-new(wordmark) {
+::view-transition-new(wordmark),
+::view-transition-old(search-bar),
+::view-transition-new(search-bar) {
   height: 100%;
 }
 /* What a page shows until everything on it is ready. Invisible at first, so quick
@@ -170,7 +286,8 @@ main:not(:has(.page-loading)) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
-  main:not(:has(.page-loading)) {
+  main:not(:has(.page-loading)),
+  .earbud-swing-in {
     animation: none;
   }
 }

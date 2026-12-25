@@ -17,7 +17,7 @@ const linkClass = "text-sm font-bold text-ink-soft hover:text-ink";
 
 export function SiteHeader() {
   return (
-    <header className="group flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-[form]:hidden md:flex-nowrap md:px-4 md:py-2">
+    <header className="group max-md:header-bar flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-[form]:hidden md:flex-nowrap md:px-4 md:py-2">
       <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg group-not-has-[form]:hidden md:mx-0">
         <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="hidden size-10 rounded-[10px] md:block" />
         {/* A taller drawing of the wordmark (public/brand), so it reads well this small. */}
@@ -35,9 +35,9 @@ export function SiteHeader() {
             <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />
           </svg>
         </Link>
-        <div className="w-full md:max-w-[460px]">
+        <div className="w-full max-md:header-search md:max-w-[460px]">
           {/* The fallback only shows on pages whose address is known per visit (like an album), never on Home. */}
-          <Suspense fallback={<SearchForm compact />}>
+          <Suspense fallback={<SearchForm inTopBar />}>
             <HeaderSearch />
           </Suspense>
         </div>

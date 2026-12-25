@@ -15,6 +15,7 @@ import { PasswordForm } from "@/components/account/password-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { Avatar } from "@/components/auth/avatar";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ModelCredit } from "@/components/home/model-credit";
 import { describeDevice } from "@/lib/device";
 import { auth } from "@/server/auth";
 import { getMySessions } from "@/server/account/queries";
@@ -120,6 +121,8 @@ async function AccountContent() {
         <h2 className={`${headingClass} text-danger`}>Delete account</h2>
         <DeleteAccount hasPassword={hasPassword} />
       </section>
+
+      <ModelCredit />
     </>
   );
 }
