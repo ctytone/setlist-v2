@@ -14,12 +14,6 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 const FIELD_OF_VIEW = 30;
 const PANEL_COLOR = 0x121212; // same as --surface in globals.css
 
-/** Downloads the earbud model. */
-export async function loadEarbud() {
-  const file = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/models/earbud.glb");
-  return file.scene;
-}
-
 // The model is a right earbud; a negative width mirrors it into a left one.
 // They're turned so the speakers point inwards, and take different times per swing so they drift in and out of step.
 const SIDES = {
@@ -28,23 +22,34 @@ const SIDES = {
 };
 type Side = keyof typeof SIDES;
 
-/**
- * Draws one earbud inside `host`, hanging just below `anchor`. Returns a function that removes everything.
- * Each side has its own canvas so they can swing apart like a curtain (see "Earbuds" in globals.css).
- * `frame` is the whole background; `host` covers a bit more than its own half of it.
- */
-export function startEarbud(model: THREE.Group, side: Side, host: HTMLElement, frame: HTMLElement, anchor: HTMLElement) {
+let earbuds: ReturnType<typeof buildEarbuds> | undefined;
+
+/** Gets the 3D scene ready. It's built once and then kept, so coming back to Home is instant even on a phone. */
+export function loadEarbuds() {
+  earbuds ??= buildEarbuds().catch((error) => {
+    earbuds = undefined; // try again on the next visit
+    throw error;
+  });
+  return earbuds;
+}
+
+async function buildEarbuds() {
+  const { scene: model } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("/models/earbud.glb");
+
+  // Draws off screen. Each frame is copied onto two ordinary canvases, one per side, because:
+  // - each side needs its own to swing apart like a curtain (see "Earbuds" in globals.css)
+  // - a 3D canvas can lose its picture once shown, so on iPhones the page transition may capture an empty one
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // sharper than 2x isn't visible, just slower
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.domElement.style.display = "block";
-  host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW);
-  const reflections = makeReflections(renderer);
-  scene.environment = reflections.texture;
+  scene.environment = makeReflections(renderer).texture;
   scene.environmentIntensity = 0.9;
+  // Phones may drop 3D memory while the app is in the background. three.js restores the rest, but not this.
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    scene.environment = makeReflections(renderer).texture;
+  });
 
   // The main light, from the top right and a little in front.
   const light = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -52,59 +57,78 @@ export function startEarbud(model: THREE.Group, side: Side, host: HTMLElement, f
   scene.add(light);
 
   const materials = makeMaterials();
-  const look = SIDES[side];
-  const hanger = makeHanger(model, materials);
-  scene.add(hanger.pivot);
+  const sides = (["left", "right"] as Side[]).map((side) => {
+    const hanger = makeHanger(model, materials);
+    scene.add(hanger.pivot);
+    const canvas = document.createElement("canvas");
+    canvas.style.cssText = "display: block; width: 100%; height: 100%";
+    return { side, look: SIDES[side], hanger, canvas, context: canvas.getContext("2d") };
+  });
 
-  function layOut() {
-    const box = frame.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const distance = box.height / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2));
-    const width = host.offsetWidth;
-    renderer.setSize(width, box.height);
-    camera.aspect = box.width / box.height;
-    camera.near = distance / 10;
-    camera.far = distance * 3;
-    camera.position.z = distance;
-    // Aim at the middle of the whole background, but only draw this side's part of it.
-    camera.setViewOffset(box.width, box.height, side === "left" ? 0 : box.width - width, 0, width, box.height);
-    camera.updateProjectionMatrix();
-    // The cables lean away from us as they go up and fade into the dark, so they don't fight with the title.
-    scene.fog = new THREE.Fog(PANEL_COLOR, distance, distance + 420);
-
-    const size = box.width < 768 ? 270 : 320; // height of an earbud
-    const barBottom = box.top + box.height / 2 - anchor.getBoundingClientRect().bottom;
-    // The top of the stem is behind the search bar, so the round part can be big and still fit below.
-    hang(hanger, look, look.direction * size * 0.42, barBottom + size * look.raise, size, box.height);
-    // Dimmer behind the title, so the white stems don't blend into the white letters. Full brightness from the search bar down.
-    const barTop = anchor.getBoundingClientRect().top - box.top;
-    renderer.domElement.style.maskImage = `linear-gradient(rgb(0 0 0 / 0.4) ${barTop - 90}px, #000 ${barTop + 20}px)`;
-    renderer.render(scene, camera);
-  }
-
-  const resizes = new ResizeObserver(layOut); // also runs once straight away
-  resizes.observe(frame);
-
-  // The idle sway. Browsers pause this by themselves while the tab is hidden.
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const begin = performance.now();
-    renderer.setAnimationLoop(() => {
-      sway(hanger, look, (performance.now() - begin) / 1000);
+  function draw() {
+    for (const { side, canvas, context } of sides) {
+      // One side at a time: they reach past the middle, so a bit of the other one would get into the copy.
+      for (const other of sides) other.hanger.pivot.visible = other.side === side;
       renderer.render(scene, camera);
-    });
+      const from = side === "left" ? 0 : renderer.domElement.width - canvas.width;
+      context?.clearRect(0, 0, canvas.width, canvas.height);
+      context?.drawImage(renderer.domElement, from, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    }
   }
 
-  return () => {
-    renderer.setAnimationLoop(null);
-    resizes.disconnect();
-    scene.traverse((thing) => {
-      if (thing instanceof THREE.Mesh) thing.geometry.dispose();
-    });
-    Object.values(materials).forEach((material) => material.dispose());
-    reflections.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss(); // browsers only allow a few 3D canvases at once
-    renderer.domElement.remove();
+  /**
+   * Shows the earbuds hanging just below `anchor`. Returns a function that pauses them.
+   * `frame` is the whole background; the two hosts each cover a bit more than their own half of it.
+   */
+  return function show(frame: HTMLElement, hosts: Record<Side, HTMLElement>, anchor: HTMLElement) {
+    for (const { side, canvas } of sides) hosts[side].append(canvas);
+
+    function layOut() {
+      const box = frame.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const sharpness = Math.min(window.devicePixelRatio, 2); // sharper than 2x isn't visible, just slower
+      renderer.setPixelRatio(sharpness);
+      renderer.setSize(box.width, box.height);
+      const distance = box.height / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2));
+      camera.aspect = box.width / box.height;
+      camera.near = distance / 10;
+      camera.far = distance * 3;
+      camera.position.z = distance;
+      camera.updateProjectionMatrix();
+      // The cables lean away from us as they go up and fade into the dark, so they don't fight with the title.
+      scene.fog = new THREE.Fog(PANEL_COLOR, distance, distance + 420);
+
+      const size = box.width < 768 ? 270 : 320; // height of an earbud
+      const bar = anchor.getBoundingClientRect();
+      const barBottom = box.top + box.height / 2 - bar.bottom;
+      const barTop = bar.top - box.top;
+      for (const { side, look, hanger, canvas } of sides) {
+        canvas.width = Math.round(hosts[side].offsetWidth * sharpness);
+        canvas.height = renderer.domElement.height;
+        // The top of the stem is behind the search bar, so the round part can be big and still fit below.
+        hang(hanger, look, look.direction * size * 0.42, barBottom + size * look.raise, size, box.height);
+        // Dimmer behind the title, so the white stems don't blend into the white letters. Full brightness from the search bar down.
+        canvas.style.maskImage = `linear-gradient(rgb(0 0 0 / 0.4) ${barTop - 90}px, #000 ${barTop + 20}px)`;
+      }
+      draw();
+    }
+
+    const resizes = new ResizeObserver(layOut); // also runs once straight away
+    resizes.observe(frame);
+
+    // The idle sway. Browsers pause this by themselves while the tab is hidden.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const begin = performance.now();
+      renderer.setAnimationLoop(() => {
+        for (const { look, hanger } of sides) sway(hanger, look, (performance.now() - begin) / 1000);
+        draw();
+      });
+    }
+
+    return () => {
+      renderer.setAnimationLoop(null);
+      resizes.disconnect();
+    };
   };
 }
 

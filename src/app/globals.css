@@ -155,7 +155,6 @@ main:has(.page-loading) {
   left: 0;
   width: 55%; /* a bit over half, so swaying across the middle doesn't get cut off */
   transform-origin: 75% 0; /* swings from the top, around where the cable is */
-  view-transition-name: earbud-left;
 }
 @utility earbud-right {
   --side: -1;
@@ -164,7 +163,6 @@ main:has(.page-loading) {
   right: 0;
   width: 55%;
   transform-origin: 25% 0;
-  view-transition-name: earbud-right;
 }
 @utility earbud-swing-in {
   animation: earbud-swing-in 1000ms cubic-bezier(0.3, 0, 0.3, 1) both;
@@ -186,8 +184,8 @@ main:has(.page-loading) {
     translate: calc(var(--side) * -80%) 0;
   }
 }
-::view-transition-old(earbud-left),
-::view-transition-old(earbud-right) {
+::view-transition-old(earbud-left):only-child,
+::view-transition-old(earbud-right):only-child {
   animation: earbud-swing-away 600ms cubic-bezier(0.5, 0, 0.75, 0.6) both;
 }
 ::view-transition-old(earbud-left) {

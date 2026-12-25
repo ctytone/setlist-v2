@@ -26,16 +26,15 @@ export function Earbuds() {
 
   useEffect(() => {
     let gone = false;
-    const stops: (() => void)[] = [];
+    let stop: (() => void) | undefined;
     const titleMoved = new Promise((resolve) => setTimeout(resolve, TITLE_MOVES_MS));
     // Loaded separately so the title and search box never wait for the 3D code.
     import("./earbuds-scene")
-      .then(async ({ loadEarbud, startEarbud }) => {
-        const model = await loadEarbud();
+      .then(async ({ loadEarbuds }) => {
+        const show = await loadEarbuds();
         const searchForm = frame.current?.parentElement?.querySelector("form");
         if (gone || !frame.current || !left.current || !right.current || !searchForm) return;
-        stops.push(startEarbud(model, "left", left.current, frame.current, searchForm));
-        stops.push(startEarbud(model, "right", right.current, frame.current, searchForm));
+        stop = show(frame.current, { left: left.current, right: right.current }, searchForm);
         await titleMoved;
         if (!gone) setReady(true);
       })
@@ -43,18 +42,19 @@ export function Earbuds() {
       .catch((error) => console.warn("Earbuds background skipped:", error));
     return () => {
       gone = true;
-      stops.forEach((stop) => stop());
+      stop?.();
       setReady(false);
     };
   }, []);
 
-  const swing = ready ? "earbud-swing-in" : "invisible";
+  // Only named while visible: Safari ties the "swing away" animation to a named but invisible earbud
+  // when you come back to Home, and then never plays it again.
   return (
     <div ref={frame} aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* The glow from the light in the top right. */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,#34343a,transparent_45%)] max-md:[view-transition-name:home-glow]" />
-      <div ref={left} className={`earbud-left ${swing}`} />
-      <div ref={right} className={`earbud-right ${swing}`} />
+      <div ref={left} className={`earbud-left ${ready ? "earbud-swing-in [view-transition-name:earbud-left]" : "invisible"}`} />
+      <div ref={right} className={`earbud-right ${ready ? "earbud-swing-in [view-transition-name:earbud-right]" : "invisible"}`} />
     </div>
   );
 }
