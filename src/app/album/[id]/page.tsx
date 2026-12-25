@@ -68,14 +68,14 @@ async function AlbumContent({ params }: Pick<PageProps<"/album/[id]">, "params">
             </div>
             <div className="flex min-w-0 flex-col gap-2">
               <span>{formatRecordType(album.recordType)}</span>
-              <div className="flex items-center gap-3 sm:gap-4">
-                <h1 className="min-w-0 text-4xl leading-none font-extrabold tracking-tight text-balance wrap-break-word sm:text-6xl xl:text-7xl">{album.title}</h1>
-                <SpotifyButton album={{ id: album.id, title: album.title, artistName: album.artist.name, spotifyUrl: album.spotifyUrl }} />
-              </div>
+              <h1 className="min-w-0 text-4xl leading-none font-extrabold tracking-tight text-balance wrap-break-word sm:text-6xl xl:text-7xl">{album.title}</h1>
               <p className="mt-2 text-ink/85">
                 <span className="text-ink">{album.artist.name}</span>
                 {details.map((detail) => ` · ${detail}`)}
               </p>
+              <div className="mt-2">
+                <SpotifyButton album={{ id: album.id, title: album.title, artistName: album.artist.name, spotifyUrl: album.spotifyUrl }} />
+              </div>
             </div>
           </header>
 
