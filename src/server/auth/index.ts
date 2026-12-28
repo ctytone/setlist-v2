@@ -7,6 +7,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { db } from "@/server/db";
 import * as schema from "@/server/db/schema";
+import { sendEmail } from "@/server/email";
 import { requireEnv } from "@/server/env";
 
 export const auth = betterAuth({
@@ -19,11 +20,44 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
-    // New accounts come only from Google for now: without email verification,
+    // Nobody gets in until they've clicked the link we email them. Otherwise
     // anyone could sign up with a friend's address and lock them out of it.
-    // Existing email accounts can still sign in. Turn sign-up back on together
-    // with requireEmailVerification once Gmail SMTP is set up (phase 6).
-    disableSignUp: true,
+    requireEmailVerification: true,
+
+    // "Forgot password" on the sign-in page.
+    async sendResetPassword({ user, url }) {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/reset-password"); // where the link ends up
+      await sendEmail({
+        to: user.email,
+        subject: "Reset your Setlist password",
+        intro: "Choose a new password for your Setlist account.",
+        button: { label: "Reset password", url: link.href },
+        note: "The button works for 1 hour. If you didn't ask for this, ignore this email and your password stays the same.",
+      });
+    },
+    revokeSessionsOnPasswordReset: true, // someone who knew the old password gets signed out
+  },
+
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true, // a lost or expired link: signing in sends a new one
+    async sendVerificationEmail({ user, url }) {
+      const link = new URL(url);
+      link.searchParams.set("callbackURL", "/sign-in?confirmed=1"); // where the link ends up
+      await sendEmail({
+        to: user.email,
+        subject: "Confirm your email for Setlist",
+        intro: "Confirm your email to finish creating your account.",
+        button: { label: "Confirm email", url: link.href },
+        note: "The button works for 1 hour. If you didn't sign up for Setlist, ignore this email and don't press it.",
+      });
+    },
+  },
+
+  // The form limits names to 50 characters, but requests can skip the form.
+  databaseHooks: {
+    user: { create: { before: async (user) => ({ data: { ...user, name: user.name.trim().slice(0, 50) } }) } },
   },
 
   // Lets people delete their account from /account. Deleting a user also

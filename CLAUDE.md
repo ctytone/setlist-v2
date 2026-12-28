@@ -74,7 +74,7 @@ Stats need no tables; they're queries over ratings and listens.
 - **NEXT UP (Chris, 2026-12-25): a Friends tab with a working friends list.** This starts phase 4. The desktop top bar already has a dimmed "Friends" placeholder (`src/components/layout/site-header.tsx`); the phone tab bar has none yet. Ask Chris first: one-way follows (the plan above) or friend requests both people accept?
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
-  - Gmail SMTP: email verification + password reset. Email sign-up is switched off (`disableSignUp` in `src/server/auth/index.ts`) until then; turn it back on with `requireEmailVerification`, and restore an email form on `/sign-up`.
+  - Email sign-up with a confirmation link is built (`src/server/email.ts`, sent from the Setlist Gmail). Password reset too (`/reset-password`). Still to do: add `GMAIL_USER` + `GMAIL_APP_PASSWORD` to Vercel before pushing.
 
 ## Environments
 - Live site: https://setlist.website (Vercel, deploys automatically from `main`). `BETTER_AUTH_URL` on Vercel must match it, and Google's OAuth client must list it as an origin + redirect URI.

@@ -1,9 +1,13 @@
-// The homepage ("/"). For now: the big Setlist wordmark and a search box.
+// The homepage ("/"). For now: the big Setlist wordmark and a search box,
+// or a sign-in button in its place for visitors who are signed out.
 // The activity feed replaces this in phase 4.
 import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
 
 import { Earbuds } from "@/components/home/earbuds";
 import { SearchForm } from "@/components/search/search-form";
+import { getCurrentUser } from "@/server/auth/session";
 
 export default function HomePage() {
   return (
@@ -21,8 +25,11 @@ export default function HomePage() {
         </p>
       </div>
       {/* Phones: 1rem wider, to match the top bar's box exactly, so the text stays sharp while it slides up. */}
-      <div className="w-full max-w-156 max-md:w-[calc(100%+1rem)] max-md:[view-transition-name:search-bar]">
-        <SearchForm />
+      <div data-earbuds-anchor className="w-full max-w-156 max-md:w-[calc(100%+1rem)] max-md:[view-transition-name:search-bar]">
+        {/* Only the server knows who's signed in, so an empty bar holds the spot until it answers. */}
+        <Suspense fallback={<div className="h-12 rounded-full bg-raised" />}>
+          <SearchOrSignIn />
+        </Suspense>
       </div>
       {/* A Google Form; its answers land in Chris's Google Sheet. */}
       <a
@@ -34,5 +41,14 @@ export default function HomePage() {
         Send feedback
       </a>
     </main>
+  );
+}
+
+async function SearchOrSignIn() {
+  if (await getCurrentUser()) return <SearchForm />;
+  return (
+    <Link href="/sign-in" className="neu-key-brand mx-auto flex h-12 w-full max-w-xs items-center justify-center rounded-full font-bold">
+      Sign in / Sign up
+    </Link>
   );
 }

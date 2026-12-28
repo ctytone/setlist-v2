@@ -25,6 +25,10 @@ export function SignInForm() {
     setPending(false);
 
     if (error) {
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        setError("Confirm your email first. We just sent you a new link.");
+        return;
+      }
       setError(error.message ?? "Couldn't sign in. Please try again.");
       return;
     }

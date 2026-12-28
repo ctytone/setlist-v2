@@ -1,7 +1,8 @@
 // The black bar at the top of every page:
 //   [icon + setlist]      [home] [ search…… ]      MY ALBUMS  FRIENDS  STATS  [account]
 // Home has no search box or logo up here, because it has its own big ones in the middle.
-// "No search form in the header" is how the CSS below knows it is on Home (see header-search.tsx).
+// The CSS below knows it is on Home when nothing in the header is marked data-off-home (see header-search.tsx).
+// Signed out, there is no search box: only signed-in users can search.
 // On phones: just the wordmark, centered on top, the search box full width underneath,
 // and the links and account move to the tab bar at the bottom (components/layout/mobile-nav.tsx).
 import Image from "next/image";
@@ -10,22 +11,35 @@ import { Suspense } from "react";
 
 import { UserStatus } from "@/components/auth/user-status";
 import { SearchForm } from "@/components/search/search-form";
+import { getCurrentUser } from "@/server/auth/session";
 
 import { HeaderSearch } from "./header-search";
 
 const linkClass = "text-sm font-bold text-ink-soft hover:text-ink";
 
+// Holds the search box's place until the server knows who's signed in.
+const emptySearchBar = <div data-search className="h-12 rounded-full bg-raised" />;
+
+async function SearchIfSignedIn() {
+  if (!(await getCurrentUser())) return null;
+  return (
+    <div data-search>
+      <SearchForm inTopBar />
+    </div>
+  );
+}
+
 export function SiteHeader() {
   return (
-    <header className="group max-md:header-bar flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-[form]:hidden md:flex-nowrap md:px-4 md:py-2">
-      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg group-not-has-[form]:hidden md:mx-0">
+    <header className="group max-md:header-bar flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-data-off-home:hidden md:flex-nowrap md:px-4 md:py-2">
+      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg group-not-has-data-off-home:hidden md:mx-0">
         <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="hidden size-10 rounded-[10px] md:block" />
         {/* A taller drawing of the wordmark (public/brand), so it reads well this small. */}
         <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto max-md:header-wordmark" />
       </Link>
 
       {/* Phones: its own full-width row (order-3). From tablet width: the middle of the bar. */}
-      <div className="order-3 flex w-full items-center justify-center gap-2 max-md:not-has-[form]:hidden md:order-2 md:w-auto md:flex-1">
+      <div className="order-3 flex w-full items-center justify-center gap-2 max-md:not-has-data-search:hidden md:order-2 md:w-auto md:flex-1">
         <Link
           href="/"
           aria-label="Home"
@@ -37,8 +51,12 @@ export function SiteHeader() {
         </Link>
         <div className="w-full max-md:header-search md:max-w-[460px]">
           {/* The fallback only shows on pages whose address is known per visit (like an album), never on Home. */}
-          <Suspense fallback={<SearchForm inTopBar />}>
-            <HeaderSearch />
+          <Suspense fallback={<div data-off-home>{emptySearchBar}</div>}>
+            <HeaderSearch>
+              <Suspense fallback={emptySearchBar}>
+                <SearchIfSignedIn />
+              </Suspense>
+            </HeaderSearch>
           </Suspense>
         </div>
       </div>

@@ -62,11 +62,11 @@ body {
 ::view-transition-group(.page) {
   animation-duration: 0s; /* jump straight to the new page's size instead of morphing */
 }
-/* Phones, going to Home (the only page with no search form in the top bar): the top bar
+/* Phones, going to Home (the only page without data-off-home in the header): the top bar
    goes away, so jumping would snap the old page up into its place. step-end keeps the
    old page where it was until it has faded out. */
 @media (width < 48rem) {
-  :root:not(:has(header form))::view-transition-group(.page) {
+  :root:not(:has(header [data-off-home]))::view-transition-group(.page) {
     animation-duration: 300ms;
     animation-timing-function: step-end;
   }
@@ -201,8 +201,8 @@ main:has(.page-loading) {
   animation: none;
 }
 /* Leaving Home, the title and search box wait a moment for the earbuds to start opening. */
-:root:has(header form)::view-transition-group(wordmark),
-:root:has(header form)::view-transition-group(search-bar) {
+:root:has(header [data-off-home])::view-transition-group(wordmark),
+:root:has(header [data-off-home])::view-transition-group(search-bar) {
   animation-delay: 120ms;
 }
 /* Phones: the top bar's black background drops down like a curtain when you leave Home, and lifts

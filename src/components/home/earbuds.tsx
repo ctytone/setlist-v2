@@ -7,7 +7,7 @@ const TITLE_MOVES_MS = 550;
 // When you leave Home on a phone, the top bar drops in first, then the new page ripples in.
 const TOP_BAR_DROPS_MS = 650;
 
-/** Home's background: white earbuds hanging from the top, lit from the top right. Put it next to the search form. */
+/** Home's background: white earbuds hanging from the top, lit from the top right. Put it next to an element marked data-earbuds-anchor: they hang just below it. */
 export function Earbuds() {
   const frame = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLDivElement>(null);
@@ -32,9 +32,9 @@ export function Earbuds() {
     import("./earbuds-scene")
       .then(async ({ loadEarbuds }) => {
         const show = await loadEarbuds();
-        const searchForm = frame.current?.parentElement?.querySelector("form");
-        if (gone || !frame.current || !left.current || !right.current || !searchForm) return;
-        stop = show(frame.current, { left: left.current, right: right.current }, searchForm);
+        const anchor = frame.current?.parentElement?.querySelector<HTMLElement>("[data-earbuds-anchor]");
+        if (gone || !frame.current || !left.current || !right.current || !anchor) return;
+        stop = show(frame.current, { left: left.current, right: right.current }, anchor);
         await titleMoved;
         if (!gone) setReady(true);
       })

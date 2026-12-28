@@ -1,7 +1,9 @@
-// /search?q=radiohead: the results. The search box itself is in the top bar.
+// /search?q=radiohead: the results, for signed-in users only. The search box itself is in the top bar.
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AlbumSearchResults } from "@/components/search/album-search-results";
+import { getCurrentUser } from "@/server/auth/session";
 
 export const metadata = { title: "Search · Setlist" };
 
@@ -18,6 +20,8 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 }
 
 async function SearchContent({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
+  if (!(await getCurrentUser())) redirect("/sign-in");
+
   const { q } = await searchParams;
   const query = (typeof q === "string" ? q : "").slice(0, 100);
 
