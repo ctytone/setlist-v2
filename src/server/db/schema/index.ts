@@ -5,10 +5,11 @@
 //   library.ts  userAlbums ("My Albums"), listenlistAlbums ("Listenlist": albums to hear later)
 //   listens.ts  listens (listening progress: which songs each person has heard)
 //   profiles.ts profiles, favoriteAlbums, avatars (public profile: username, bio, favourite four, picture)
-// Later: social.ts, ...
+//   social.ts   follows (who follows whom)
 export * from "./auth";
 export * from "./library";
 export * from "./listens";
 export * from "./music";
 export * from "./profiles";
 export * from "./ratings";
+export * from "./social";

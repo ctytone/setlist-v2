@@ -1,0 +1,1 @@
+ALTER TABLE "profiles" ADD COLUMN "followers_seen_at" timestamp DEFAULT now() NOT NULL;

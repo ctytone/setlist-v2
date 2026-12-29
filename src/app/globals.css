@@ -56,7 +56,7 @@ body {
 
 /* ---- Page transitions ----
    When you move to another page, the old page fades out and the new
-   one is revealed from top to bottom (see "ripple" below). The page area is wrapped in
+   one fades in, first as a gray skeleton if it still has to load. The page area is wrapped in
    <ViewTransition default="page"> in src/app/layout.tsx; the top bar sits
    outside it, so it stays still. Browsers without support just switch pages. */
 ::view-transition-group(.page) {
@@ -80,7 +80,7 @@ body {
   margin-inline: auto;
 }
 ::view-transition-new(.page) {
-  animation: none; /* the ripple does the revealing */
+  animation: none; /* the page fades itself in, see below */
 }
 /* Browsers normally add the two pages' light together, which would flash brighter. */
 ::view-transition-old(.page),
@@ -92,44 +92,30 @@ body {
     opacity: 0;
   }
 }
-/* The ripple: a soft edge sweeps down the page and uncovers it. It starts the moment
-   the loading message is gone, which is when the whole page is ready.
-   To change the speed, change 1100ms. */
-main:not(:has(.page-loading)) {
-  animation: ripple 1100ms ease-in-out;
+/* A page's skeleton fades in (components/layout/skeletons.tsx), and once everything is ready the real
+   content fades in over it. To change the speed, change 400ms. Home is left out: its parts have their own movements. */
+main:not([data-home]) > * {
+  animation: page-fade 400ms ease-out;
 }
-/* A page's own background (My Albums' purple) waits too, and ripples in with the rest. */
-main:has(.page-loading) {
-  background: none;
+/* Just left Home: wait, still invisible, until the title and search box have landed (see earbuds.tsx). */
+:root[data-left-home] main:not([data-home]) > *,
+:root[data-left-home] .cover-pop {
+  animation-play-state: paused;
 }
-/* Phones, just left Home: hold the ripple until the top bar has dropped into place (see earbuds.tsx). */
-@media (width < 48rem) {
-  :root[data-left-home] main {
-    animation-play-state: paused;
-  }
+/* Album covers also pop: they grow a touch too big, then settle. */
+@utility cover-pop {
+  animation: cover-pop 400ms cubic-bezier(0.3, 1.5, 0.6, 1);
 }
-/* The mask is a tall sheet with a soft bottom edge: the page only shows where the
-   sheet covers it. It starts above the page and slides down. */
-@keyframes ripple {
-  from,
-  to {
-    mask: linear-gradient(to top, transparent, #000 40vh) no-repeat;
-    mask-size: 100% 1000vh;
-  }
+@keyframes cover-pop {
   from {
-    mask-position: 0 -1000vh;
-  }
-  80% {
-    mask-position: 0 -860vh; /* one screen uncovered */
-  }
-  /* Then quickly past the rest, for when you go back to a page you had scrolled down. */
-  to {
-    mask-position: 0 0;
+    scale: 0.9;
   }
 }
-/* Phones: Home's big title and the top bar's small one share the name "wordmark",
-   so the browser shrinks and slides one into the other. The two search boxes share "search-bar". */
+/* Home's big title and the top bar's small one share the name "wordmark",
+   so the browser shrinks and slides one into the other. The two search boxes
+   share "search-bar", and the top bar's links ("site-tabs") slide between the middle and the right. */
 ::view-transition-group(wordmark),
+::view-transition-group(site-tabs),
 ::view-transition-group(search-bar) {
   z-index: 2; /* above the old page and the top bar's black background */
   animation-duration: 500ms;
@@ -178,6 +164,19 @@ main:has(.page-loading) {
     translate: 0 0;
   }
 }
+/* "Your music diary." comes last: slowly, once the earbuds have swung in (1 second), or straight away
+   if this device can't show them. */
+@utility home-tagline {
+  opacity: 0;
+}
+main:has([data-earbuds="in"]) .home-tagline {
+  opacity: 1;
+  transition: opacity 1500ms ease-in-out 1100ms;
+}
+main:has([data-earbuds="skipped"]) .home-tagline {
+  opacity: 1;
+  transition: opacity 1500ms ease-in-out;
+}
 @keyframes earbud-swing-away {
   to {
     rotate: calc(var(--side) * 55deg);
@@ -200,8 +199,9 @@ main:has(.page-loading) {
 ::view-transition-new(earbud-right) {
   animation: none;
 }
-/* Leaving Home, the title and search box wait a moment for the earbuds to start opening. */
+/* Leaving Home, the title, links and search box wait a moment for the earbuds to start opening. */
 :root:has(header [data-off-home])::view-transition-group(wordmark),
+:root:has(header [data-off-home])::view-transition-group(site-tabs),
 :root:has(header [data-off-home])::view-transition-group(search-bar) {
   animation-delay: 120ms;
 }
@@ -240,7 +240,7 @@ main:has(.page-loading) {
     background: var(--surface);
   }
 }
-/* The top bar's title and search box give up their names once scrolled out of view; otherwise they
+/* The top bar's title, links and search box give up their names once scrolled out of view; otherwise they
    would fly in from far above on the next page. (Older browsers: they still fly.) */
 @utility header-wordmark {
   view-transition-name: wordmark;
@@ -248,6 +248,10 @@ main:has(.page-loading) {
 }
 @utility header-search {
   view-transition-name: search-bar;
+  @apply drop-name-on-scroll;
+}
+@utility header-tabs {
+  view-transition-name: site-tabs;
   @apply drop-name-on-scroll;
 }
 @utility drop-name-on-scroll {
@@ -267,11 +271,48 @@ main:has(.page-loading) {
 ::view-transition-new(search-bar) {
   height: 100%;
 }
-/* What a page shows until everything on it is ready. Invisible at first, so quick
-   loads never flash a message; it only fades in when the wait gets long. */
-@utility page-loading {
-  color: var(--ink-soft);
-  animation: 200ms ease-out 800ms both page-fade;
+/* On computers Home's search box is wider than the top bar's. Stretching would double up their text, so
+   both keep their own size, lined up on the left, inside one gray pill that changes width. */
+::view-transition-group(search-bar) {
+  overflow: clip;
+  border-radius: 9999px;
+  background: var(--raised);
+}
+::view-transition-old(search-bar),
+::view-transition-new(search-bar) {
+  width: auto;
+}
+/* One gray shape in a skeleton screen. See-through white, so it works on any background. Pulses gently. */
+@utility skeleton {
+  border-radius: 0.25rem;
+  background: rgb(255 255 255 / 0.1);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+/* Computers: the top bar's home button slides in from the left when you leave Home, and back out when
+   you return. Same timing as the title. :only-child = it's only on one of the two pages. */
+@utility header-home {
+  view-transition-name: home-button;
+  @apply drop-name-on-scroll;
+}
+::view-transition-group(home-button) {
+  z-index: 2;
+}
+::view-transition-new(home-button):only-child {
+  animation: home-button-away 500ms cubic-bezier(0.76, 0, 0.24, 1) 120ms both;
+}
+::view-transition-old(home-button):only-child {
+  animation: home-button-away 500ms cubic-bezier(0.76, 0, 0.24, 1) both reverse;
+}
+@keyframes home-button-away {
+  from {
+    opacity: 0;
+    translate: -120px 0;
+  }
 }
 /* Clicks during the short animation still reach the page. */
 ::view-transition {
@@ -284,7 +325,9 @@ main:has(.page-loading) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
-  main:not(:has(.page-loading)),
+  main:not([data-home]) > *,
+  .cover-pop,
+  .skeleton,
   .earbud-swing-in {
     animation: none;
   }

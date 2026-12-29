@@ -4,6 +4,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { AlbumSkeleton } from "@/components/layout/skeletons";
 import { DeezerError } from "@/server/deezer";
 import { saveAlbumFromDeezer } from "@/server/music/albums";
 
@@ -11,8 +12,8 @@ export const metadata = { title: "Opening album · Setlist" };
 
 export default function OpenDeezerAlbumPage({ params }: PageProps<"/album/deezer/[deezerId]">) {
   return (
-    <main className="flex flex-1 items-center justify-center p-6 text-ink-soft">
-      <Suspense fallback={<p className="page-loading">Opening album…</p>}>
+    <main className="flex w-full flex-1 flex-col">
+      <Suspense fallback={<AlbumSkeleton sidebar />}>
         <SaveAndRedirect params={params} />
       </Suspense>
     </main>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MyAlbumsSkeleton } from "@/components/layout/skeletons";
 import { LibraryDropdown } from "@/components/library/library-dropdown";
 import { AlbumCover } from "@/components/music/album-cover";
 import { Stars } from "@/components/ratings/stars";
@@ -22,7 +23,7 @@ export default function MyAlbumsPage() {
     // The top fades from the brand's plum into the dark panel.
     <main className="flex w-full flex-1 flex-col gap-8 bg-linear-to-b from-[#3a1f4f] to-surface to-[320px] px-4 py-8 sm:px-6">
       {/* Who's signed in is only known per visit, so the list waits in Suspense. */}
-      <Suspense fallback={<p className="page-loading">Loading…</p>}>
+      <Suspense fallback={<MyAlbumsSkeleton />}>
         <MyAlbumsContent />
       </Suspense>
     </main>

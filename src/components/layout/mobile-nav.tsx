@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 const tabs: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/", label: "Home", icon: <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" /> },
   { href: "/my-albums", label: "My Albums", icon: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="12" cy="12" r="4" /></> },
+  { href: "/friends", label: "Friends", icon: <><circle cx="9" cy="8" r="4" /><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3" /></> },
   { href: "/stats", label: "Stats", icon: <path d="M5 20V10M12 20V4M19 20v-7" /> },
 ];
 
@@ -17,8 +18,8 @@ const tabClass = "group relative flex min-h-16 flex-1 items-center justify-cente
 
 // The extra 1rem below the icons keeps them clear of the iPhone swipe bar.
 // Its own view-transition name keeps it still, and drawn above the page, while pages animate.
-// `account` is the inside of the last tab. It needs the login, which only the server can check, so the layout passes it in.
-export function MobileNav({ account }: { account: ReactNode }) {
+// `account` is the inside of the last tab, `friendsDot` the red dot on Friends. Both need the login, which only the server can check, so the layout passes them in.
+export function MobileNav({ account, friendsDot }: { account: ReactNode; friendsDot: ReactNode }) {
   const pathname = usePathname();
   const onAccount = pathname.startsWith("/account");
 
@@ -42,6 +43,7 @@ export function MobileNav({ account }: { account: ReactNode }) {
             </svg>
             {/* Icons only on screen; screen readers still get the name. */}
             <span className="sr-only">{tab.label}</span>
+            {tab.href === "/friends" && friendsDot}
           </Link>
         );
       })}

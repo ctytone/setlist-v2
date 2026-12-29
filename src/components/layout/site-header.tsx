@@ -1,6 +1,9 @@
 // The black bar at the top of every page:
-//   [icon + setlist]      [home] [ search…… ]      MY ALBUMS  FRIENDS  STATS  [account]
-// Home has no search box or logo up here, because it has its own big ones in the middle.
+//   setlist               [home] [ search…… ]      MY ALBUMS  FRIENDS  STATS  [account]
+// Home has no search box, logo or home button up here, and the three links sit in the middle:
+//                              MY ALBUMS  FRIENDS  STATS                          [account]
+// Leaving Home, the links slide right, Home's title and search box slide up into the bar,
+// and the home button slides in from the left (see "site-tabs" and "home-button" in globals.css).
 // The CSS below knows it is on Home when nothing in the header is marked data-off-home (see header-search.tsx).
 // Signed out, there is no search box: only signed-in users can search.
 // On phones: just the wordmark, centered on top, the search box full width underneath,
@@ -10,6 +13,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { UserStatus } from "@/components/auth/user-status";
+import { NewFollowerDot } from "@/components/follows/new-follower-dot";
 import { SearchForm } from "@/components/search/search-form";
 import { getCurrentUser } from "@/server/auth/session";
 
@@ -31,11 +35,10 @@ async function SearchIfSignedIn() {
 
 export function SiteHeader() {
   return (
-    <header className="group max-md:header-bar flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-data-off-home:hidden md:flex-nowrap md:px-4 md:py-2">
-      <Link href="/" aria-label="Setlist home" className="mx-auto flex shrink-0 items-center gap-3 rounded-lg group-not-has-data-off-home:hidden md:mx-0">
-        <Image src="/brand/icon-192.png" alt="" width={192} height={192} loading="eager" className="hidden size-10 rounded-[10px] md:block" />
+    <header className="group max-md:header-bar flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 max-md:not-has-data-off-home:hidden md:relative md:min-h-16 md:flex-nowrap md:px-4 md:py-2">
+      <Link href="/" aria-label="Setlist home" className="mx-auto shrink-0 rounded-lg group-not-has-data-off-home:hidden md:mx-0">
         {/* A taller drawing of the wordmark (public/brand), so it reads well this small. */}
-        <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto max-md:header-wordmark" />
+        <Image src="/brand/wordmark-stretched-white.svg" alt="" width={1178} height={400} loading="eager" className="h-10 w-auto header-wordmark" />
       </Link>
 
       {/* Phones: its own full-width row (order-3). From tablet width: the middle of the bar. */}
@@ -43,13 +46,13 @@ export function SiteHeader() {
         <Link
           href="/"
           aria-label="Home"
-          className="hidden size-12 shrink-0 place-items-center rounded-full bg-raised text-ink hover:scale-105 md:grid"
+          className="header-home hidden size-12 shrink-0 place-items-center rounded-full bg-raised text-ink group-not-has-data-off-home:hidden! hover:scale-105 md:grid"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />
           </svg>
         </Link>
-        <div className="w-full max-md:header-search md:max-w-[460px]">
+        <div className="w-full has-data-search:header-search md:max-w-[460px]">
           {/* The fallback only shows on pages whose address is known per visit (like an album), never on Home. */}
           <Suspense fallback={<div data-off-home>{emptySearchBar}</div>}>
             <HeaderSearch>
@@ -62,14 +65,16 @@ export function SiteHeader() {
       </div>
 
       <div className="hidden shrink-0 items-center gap-5 md:order-3 md:flex">
-        <nav aria-label="Main" className="flex items-center gap-5">
+        <nav aria-label="Main" className="header-tabs flex items-center gap-5 group-not-has-data-off-home:absolute group-not-has-data-off-home:left-1/2 group-not-has-data-off-home:-translate-x-1/2">
           <Link href="/my-albums" className={linkClass}>
             My Albums
           </Link>
-          {/* No friends page yet (phase 4): shown dimmed so the bar keeps its final shape. */}
-          <span title="Coming soon" className={`${linkClass} cursor-default opacity-50 hover:text-ink-soft`}>
+          <Link href="/friends" className={`${linkClass} relative`}>
             Friends
-          </span>
+            <Suspense fallback={null}>
+              <NewFollowerDot className="-top-1 -right-2.5" />
+            </Suspense>
+          </Link>
           <Link href="/stats" className={linkClass}>
             Stats
           </Link>

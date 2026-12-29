@@ -71,7 +71,8 @@ Stats need no tables; they're queries over ratings and listens.
 - **Phase 5 (stats) done early (2026-12-09):** /stats with totals, rating spread, songs heard per month, top artists and top albums. Linked from the top bar and the phone tab bar.
 - **Phase 3 done (2026-12-09):** album + song ratings, My Albums, listening progress (`listens`), old data imported. Also added early: /account (profile, password, devices, CSV export, delete) and /u/<username> profiles with uploaded pictures.
 - **Listenlist added (2026-12-21):** save albums for later from search or an album page; shown as a dropdown on My Albums.
-- **NEXT UP (Chris, 2026-12-25): a Friends tab with a working friends list.** This starts phase 4. The desktop top bar already has a dimmed "Friends" placeholder (`src/components/layout/site-header.tsx`); the phone tab bar has none yet. Ask Chris first: one-way follows (the plan above) or friend requests both people accept?
+- **Phase 4 started (2026-12-28): follows done.** One-way follows; two people who follow each other are shown as friends. /friends (find by username, lists, red dot for new followers), rated albums on /u/<username>, and /u/<username>/album/<id> shows an album with that person's ratings, read-only. Still to do: the activity feed.
+- **Skeleton screens (2026-12-28):** every page shows gray shapes while loading (`src/components/layout/skeletons.tsx`). Change a page's layout, change its skeleton too.
 - **Before friends join (phase 6) checklist:**
   - Publish the Google OAuth app (Google Auth Platform > Audience > Publish). It's in Testing mode, so only listed test users can sign in.
   - Email sign-up with a confirmation link is built (`src/server/email.ts`, sent from the Setlist Gmail). Password reset too (`/reset-password`). Still to do: add `GMAIL_USER` + `GMAIL_APP_PASSWORD` to Vercel before pushing.

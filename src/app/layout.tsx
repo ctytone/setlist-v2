@@ -4,6 +4,7 @@ import { Figtree } from "next/font/google";
 import { Suspense, ViewTransition } from "react";
 
 import { AccountTab } from "@/components/auth/user-status";
+import { NewFollowerDot } from "@/components/follows/new-follower-dot";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -33,6 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* It highlights the current page, which is only known per visit. */}
         <Suspense fallback={null}>
           <MobileNav
+            friendsDot={
+              <Suspense fallback={null}>
+                {/* On the top right corner of the icon. */}
+                <NewFollowerDot className="top-4 left-[calc(50%+0.5rem)]" />
+              </Suspense>
+            }
             account={
               <Suspense fallback={<span className="size-8" />}>
                 <AccountTab />

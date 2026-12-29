@@ -19,24 +19,32 @@ export type MyAlbumStatus = {
   heard: number[]; // ids of the songs you've marked as heard
 };
 
+/** One person's ratings on one album: the album's own, and one per rated song (track id → 1–10). */
+export async function getAlbumRatings(userId: string, albumId: number): Promise<Pick<MyAlbumStatus, "album" | "tracks">> {
+  const [albumRows, trackRows] = await Promise.all([
+    db
+      .select({ rating: albumRatings.rating })
+      .from(albumRatings)
+      .where(and(eq(albumRatings.userId, userId), eq(albumRatings.albumId, albumId))),
+    db
+      .select({ trackId: trackRatings.trackId, rating: trackRatings.rating })
+      .from(trackRatings)
+      .innerJoin(tracks, eq(tracks.id, trackRatings.trackId))
+      .where(and(eq(trackRatings.userId, userId), eq(tracks.albumId, albumId))),
+  ]);
+  return { album: albumRows[0]?.rating ?? null, tracks: Object.fromEntries(trackRows.map((row) => [row.trackId, row.rating])) };
+}
+
 /** The signed-in person's view of one album. */
 export async function getMyAlbumStatus(albumId: number): Promise<MyAlbumStatus> {
   const user = await getCurrentUser();
   if (!user) return { signedIn: false, inMyAlbums: false, onListenlist: false, album: null, tracks: {}, heard: [] };
 
-  // All five lookups at once instead of one after the other.
-  const [inMyAlbums, onListenlist, albumRows, trackRows, heardRows] = await Promise.all([
+  // All the lookups at once instead of one after the other.
+  const [inMyAlbums, onListenlist, ratings, heardRows] = await Promise.all([
     isInMyAlbums(user.id, albumId),
     isOnListenlist(user.id, albumId),
-    db
-      .select({ rating: albumRatings.rating })
-      .from(albumRatings)
-      .where(and(eq(albumRatings.userId, user.id), eq(albumRatings.albumId, albumId))),
-    db
-      .select({ trackId: trackRatings.trackId, rating: trackRatings.rating })
-      .from(trackRatings)
-      .innerJoin(tracks, eq(tracks.id, trackRatings.trackId))
-      .where(and(eq(trackRatings.userId, user.id), eq(tracks.albumId, albumId))),
+    getAlbumRatings(user.id, albumId),
     db
       .select({ trackId: listens.trackId })
       .from(listens)
@@ -48,8 +56,7 @@ export async function getMyAlbumStatus(albumId: number): Promise<MyAlbumStatus> 
     signedIn: true,
     inMyAlbums,
     onListenlist,
-    album: albumRows[0]?.rating ?? null,
-    tracks: Object.fromEntries(trackRows.map((row) => [row.trackId, row.rating])),
+    ...ratings,
     heard: heardRows.map((row) => row.trackId),
   };
 }

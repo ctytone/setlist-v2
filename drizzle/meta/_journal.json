@@ -71,6 +71,20 @@
       "when": 1797891737763,
       "tag": "0009_spotify_url",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798187029654,
+      "tag": "0010_follows",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798501778677,
+      "tag": "0011_followers_seen",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { SearchSkeleton } from "@/components/layout/skeletons";
 import { AlbumSearchResults } from "@/components/search/album-search-results";
 import { getCurrentUser } from "@/server/auth/session";
 
@@ -12,7 +13,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       {/* The query comes from the address (?q=...), which is only known when
           someone visits, so everything that reads it waits inside Suspense. */}
-      <Suspense fallback={<p className="page-loading">Searching…</p>}>
+      <Suspense fallback={<SearchSkeleton />}>
         <SearchContent searchParams={searchParams} />
       </Suspense>
     </main>

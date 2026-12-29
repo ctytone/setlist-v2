@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { StatsSkeleton } from "@/components/layout/skeletons";
 import { AlbumCover } from "@/components/music/album-cover";
 import { Stars } from "@/components/ratings/stars";
 import { ColumnChart } from "@/components/stats/column-chart";
@@ -19,7 +20,7 @@ export default function StatsPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6 pt-10">
       {/* Who's signed in is only known per visit, so the content waits in Suspense. */}
-      <Suspense fallback={<p className="page-loading">Loading…</p>}>
+      <Suspense fallback={<StatsSkeleton />}>
         <StatsContent />
       </Suspense>
     </main>

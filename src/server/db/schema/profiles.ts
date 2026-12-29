@@ -23,6 +23,9 @@ export const profiles = pgTable(
     username: text("username").notNull().unique(),
     bio: text("bio").notNull().default(""),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    // When you last opened Friends. Anyone who followed you after this is new (the red dot).
+    // It can live here because only people with a profile can be followed.
+    followersSeenAt: timestamp("followers_seen_at").defaultNow().notNull(),
   },
   (table) => [check("profiles_bio_length", sql`length(${table.bio}) <= 160`)],
 );

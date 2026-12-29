@@ -115,3 +115,9 @@ export async function getAlbum(id: number) {
 }
 
 export type Album = NonNullable<Awaited<ReturnType<typeof getAlbum>>>;
+
+/** Turns the id from a page's address into a number and loads the album. Anything that isn't a plain positive number simply isn't an album. */
+export async function getAlbumFromAddress(rawId: string) {
+  if (!/^\d{1,9}$/.test(rawId)) return null;
+  return getAlbum(Number(rawId));
+}

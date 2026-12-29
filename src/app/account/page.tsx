@@ -16,6 +16,7 @@ import { ProfileForm } from "@/components/account/profile-form";
 import { Avatar } from "@/components/auth/avatar";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ModelCredit } from "@/components/home/model-credit";
+import { AccountSkeleton } from "@/components/layout/skeletons";
 import { describeDevice } from "@/lib/device";
 import { auth } from "@/server/auth";
 import { getMySessions } from "@/server/account/queries";
@@ -32,7 +33,7 @@ export default function AccountPage() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6 pt-10">
       {/* Who's signed in is only known per visit, so the content waits in Suspense. */}
-      <Suspense fallback={<p className="page-loading">Loading…</p>}>
+      <Suspense fallback={<AccountSkeleton />}>
         <AccountContent />
       </Suspense>
     </main>
